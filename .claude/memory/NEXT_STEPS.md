@@ -1,16 +1,15 @@
 # Next steps
 
-_Updated 2026-11-29 — `main` = `Work` = 2.42 / b143. FIX_PLAN_4 closed: stages 1–2 (incl. the HUB chart conveyor motion) user-verified in Expo and merged, new icon user-verified on the PWA; date-dependent tests fixed, suite 492/492. No active plan; next steps not decided._
+_Updated 2026-11-29 — `main` = 2.42 / b143 (FIX_PLAN_4 closed, all user-verified). `Work` = 2.43 / b144: the HUB upcoming-shift stack skips paid-leave days (shows the next work shift) — waiting for the user's Expo check, then merge. No active plan._
 
 ## Next
 - CLOSED (2026-11-29): `.claude/docs/FIX_PLAN_4.md` — stage 1 (2.41, b139: R3, R10, R11, R14, R15, 215 px truncation, today ring in the Done morph, one stack easing) and stage 2 (2.42, b142: HUB spacing B, fuller titles, year card follows the HUB month, year sheet motion, scroll hint, new black-and-white glass icon "HUB bars"). Stage 1 + correctives b140–b141 USER-VERIFIED in Expo and merged into `main` 2026-11-26 (bbb33ca); stage 2 (2.42, b142) + corrective b143 (conveyor motion on the HUB 6-month chart) USER-VERIFIED in Expo and merged into `main` 2026-11-29. VoiceOver (I8, M13) still deferred.
 - Redesign stages 0–7 (2.13–2.32) are done and user-verified in Expo. Build plan `.claude/docs/REDESIGN_BUILD_PLAN.md` is closed; mockups: https://claude.ai/artifact/TfH1wL3s8buHiNF82bA3nE; `.claude/docs/REDESIGN_MOCKUP_SPEC.md` kept for reference.
 - 2.11 (b102) Expo hardening user-verified in Expo (2026-11-12), incl. a real reminder (on time, once). The 2026-11 audit is done for the web/Expo build. App Store items belong to the future native Swift app (user, 2026-11-11).
-- Before the Swift app (MacBook expected Christmas 2026), still open: sick leave (RO first: day 1 unpaid), VoiceOver check (deferred by the user), a Swift handoff spec (engine rules, backup format, screens). Pay engine stays net-based (DECISIONS 2026-11-16). Nothing approved yet. (The Apple-style redesign and the interactive onboarding on this list were delivered by the 2026-11 redesign, stages 0–7, and removed 2026-11-29.)
+- Before the Swift app (MacBook expected Christmas 2026), still open: a Swift handoff spec (engine rules, backup format, screens). VoiceOver: once the user has a MacBook, Claude checks it on a simulated iPhone in Xcode (user, 2026-11-29). Pay engine stays net-based (DECISIONS 2026-11-16). Nothing approved yet.
 
 ## Deferred (not chosen 2026-11-11 — not done)
 - Onboarding stagger/aurora (G3): kept as is (user, 2026-11-11). Reduced-motion fades and `theme-color`/manifest per theme: not chosen. Proposal text: `archive/POLISH_PROPOSAL.md`.
-- Sick leave (see "Not planned").
 
 ## Closed without work (reopen only if a problem is reported)
 - Cleanup candidates kept in 2.3 as uncertain (dark tokens written once, shared icon-tile class, per-declaration pruning under Soft UI `!important`, `.bgwash`, `body.pwa` rules): see Stage 2.3 in `archive/stage-history-2026-09-to-11.md`.
@@ -20,7 +19,7 @@ _Updated 2026-11-29 — `main` = `Work` = 2.42 / b143. FIX_PLAN_4 closed: stages
 - No further `index.html` extractions.
 - PWA status-bar style stays as it is.
 - Standalone build (EAS/TestFlight) until the user buys an Apple Developer account. A native Xcode/Swift app is intended later (no stage yet).
-- Sick leave (medical days), worldwide: user marks sick days, pay computed per each country's law (all 34 presets, not only RO). Needs a research pass per country first. Open points: the app is net-based while most laws use gross averages (RO: gross average of last 6 months, rate by duration, employer vs. fund days); some countries have no national rule (US, CA, CH, AE) → mark-only or clearly labelled estimate. Not started.
+- Sick leave: dropped (user, 2026-11-29: not feasible).
 
 ## Handoff facts
 - `ONLY=<substring> node test.mjs` filters tests; the full suite takes ~15 min; date-dependent tests use `s8open`; Chromium touch emulation snaps taps to nearby clickables (test hit areas with `elementFromPoint`, see `t9zone`). Delegates must not commit or push; the coordinator reviews, verifies and delivers.
