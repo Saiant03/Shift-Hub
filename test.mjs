@@ -5553,12 +5553,13 @@ test('fix2 stage 3: a 60-character unbreakable bonus name wraps inside its row a
 });
 test('fix2 stage 3: at a true 215 px viewport (200 % zoom) no tab or sheet scrolls sideways, the time rows wrap the pill under the label and the HUB amount shrinks', async () => {
   const app = await open(F3_SEED, { vp: { width: 215, height: 466 } }); const { page } = app; const w = ms => page.waitForTimeout(ms);
-  const probe = () => page.evaluate(() => { const vw = innerWidth, bad = [], root = document.documentElement; if (root.scrollWidth > root.clientWidth) bad.push('root ' + root.scrollWidth);
+  const probe = () => page.evaluate(() => { const vw = innerWidth, bad = [], root = document.documentElement, ring = document.querySelector('.calsel'); if (ring) ring.style.display = 'none'; // the selection ring sits 5 px outside its tile by design, so on a last-column day it overhangs the grid; it never scrolls the page (root/#screen are checked with it shown below) if (root.scrollWidth > root.clientWidth) bad.push('root ' + root.scrollWidth);
     for (const id of ['screen', 'sheet']) { const e = document.getElementById(id); if (e && e.scrollWidth > e.clientWidth) bad.push('#' + id + ' ' + e.scrollWidth + '>' + e.clientWidth); }
     const scope = document.querySelector('#sheet.show .inner') || document.getElementById('screen');
     for (const e of scope.querySelectorAll('*')) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.position === 'fixed' || ((e.tagName === 'BUTTON' && e.scrollWidth - e.clientWidth <= 10) || (e.querySelector('.hcirc') && e.scrollWidth - e.clientWidth <= 4)) /* buttons with a 44 px hit-area expander (::before / margin -4) stick out a few px by design */ || e.closest('[hidden],[aria-hidden="true"][class*="hcard"],.srbtn,svg')) continue; const r = e.getBoundingClientRect(); if (!r.width) continue;
       if (e.scrollWidth > e.clientWidth + 1 && cs.overflowX === 'visible' && cs.display !== 'inline') bad.push((e.id || e.className || e.tagName) + ' scrollW ' + e.scrollWidth + '>' + e.clientWidth);
       if (r.right > vw + 1 && !e.closest('.brushbar,.dbl2,.hstack,.dtitle,.hcard,#tabbar')) bad.push((e.id || e.className || e.tagName) + ' right ' + Math.round(r.right)); }
+    if (ring) { ring.style.display = ''; if (root.scrollWidth > root.clientWidth) bad.push('root with ring ' + root.scrollWidth); const sc = document.getElementById('screen'); if (sc.scrollWidth > sc.clientWidth) bad.push('#screen with ring ' + sc.scrollWidth); }
     return bad.slice(0, 8); });
   const probed = [], check = async name => { await w(650); const bad = await probe(); probed.push(name); assert.deepEqual(bad, [], name + ': ' + bad.join(' | ')); };
   const sheet = id => page.evaluate(id => { closeSheet(); setTimeout(() => { state.yearY = 2026; state.monthY = 2026; state.sheet = id; renderSheet(); }, 50); }, id);
@@ -5952,7 +5953,7 @@ test('FP4 Done keeps the day card shadow', async () => {
   assert.ok(r.cp.startsWith('polygon') && r.min < 0 && r.max > r.w, JSON.stringify(r)); assert.deepEqual(app.errors, []); await app.close();
 });
 test('FP4 stack easing: transform and opacity share one curve on front, behind and gone cards', async () => {
-  const app = await open({ onboarded: true, fill: true }); const { page } = app; await page.waitForTimeout(500);
+  const app = await open({ onboarded: true, fill: true }, { time: new Date('2026-11-10T09:00:00+02:00') }); const { page } = app; await page.waitForTimeout(500); // a mid-month weekday: fill only assigns the current month, so near a month's end the stack has fewer than 3 upcoming shifts
   const r = await page.evaluate(() => { const cs = [...document.querySelectorAll('.hstack .hcard')]; if (cs.length < 3) return { n: cs.length }; cs[0].dataset.p = '-1'; cs[1].dataset.p = '0'; cs[2].dataset.p = '1';
     const cv = c => { const s = getComputedStyle(c), p = s.transitionProperty.split(', '), e = s.transitionTimingFunction.match(/cubic-bezier\([^)]*\)|[a-z-]+/g); return [e[p.indexOf('transform')], e[p.indexOf('opacity')]]; }; return { n: cs.length, v: [0, 1, 2].map(i => cv(cs[i])) }; });
   assert.ok(r.n >= 3, 'needs 3 stack cards, got ' + r.n); r.v.forEach(([a, b]) => assert.ok(a && a === b, JSON.stringify(r))); assert.deepEqual(app.errors, []); await app.close();
