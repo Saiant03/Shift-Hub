@@ -39,7 +39,7 @@ Findings: A2, X1, X2, X3, X4, A3, M1, D1.
 7. **M1.** The scroll-hint edge fade stays under Reduce Motion (it is not a motion effect).
 8. **D1.** The toast shadow becomes neutral.
 
-Status: Next (new session).
+Status: implemented on `Work` (2.45, b146, 2026-11-29), waiting for the user's Expo check (Settings must show 2.45). Not merged into `main` (main stays 2.44 until the user confirms). All eight items are done. Extra item, user choice in the grill round: a week that crosses two months uses short month names on the HUB, the Calendar repeat-week and onboarding ("30 nov. – 6 dec."); same-month weeks keep the full month name. It fixes the "This week" row that wrapped to two lines in every non-English language at 375/390 px (measured in Chromium). `node test.mjs`: 507/510 on the stage code, then the "shift names" test was updated and passes alone (expected 508/510; no second full run). 9 new "FP5 S2" tests: red on 2.44, green now. The "FP4 S2 HUB spacing (320x640)" failure is fixed by the extra item. Remaining failures: (1) "fix2 stage 3 … 215 px viewport" (known, 200 % zoom, planned for stage 3); (2) "touch targets: header links …" (date-dependent, fails the same on 2.44: on 30 November in Europe/Bucharest the day-sheet holiday switch is automatic, not tappable, and measures 1×1; stage 3 pins the clock). The "shift names: untouched default shifts…" test read the removed row aria-label; it now reads the row's visible name and passes when run alone. Checked only in Chromium at 390 and 320 px (before/after screenshots). Not checked on iPhone, Safari, VoiceOver or Android.
 
 ## Stage 3 — "Cleanup and 200 % zoom" (2.46, b147)
 
@@ -50,8 +50,9 @@ Findings: T2, T7, T3, P15, B1–B8.
 3. **T3.** Documentation drift is fixed. The UI font is Hanken Grotesk, not Plus Jakarta Sans. The dot font table has 128 glyphs. `mobile/islandBridge.js` is named in the Files section of CLAUDE.md.
 4. **P15.** The six empty translation blocks in `i18n.js` are removed.
 5. **B1–B8.** Layouts at 259 px wide (200 % web zoom only) are fixed. The items are: Settings labels, the onboarding country list, HUB card amounts, Shifts rows, the repeat-week chip, the month tile, `dir="auto"` on user text, and `maxlength="100"` on name inputs.
+6. **Tests.** Fix the known failure "fix2 stage 3 … 215 px viewport" (200 % zoom). Pin the clock in "touch targets: header links …": it fails on 30 November in Europe/Bucharest, where the day-sheet holiday switch is automatic and not tappable.
 
-Status: planned. Starts after the user's Expo check of stage 2.
+Status: planned. Starts after the user's Expo check of stage 2 (2.45, on `Work`).
 
 ## Rules
 
