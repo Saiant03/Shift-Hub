@@ -110,3 +110,10 @@ and CLAUDE.md hold the rest.
 2026-11-29 — Sick leave dropped from the plans — user finds it not feasible (per-country law, gross-based rules vs the net-based engine)
 2026-11-29 — VoiceOver gets checked by Claude on a simulated iPhone in Xcode once the user has a MacBook — user decision; until then it stays unverified
 2026-11-29 — The HUB upcoming-shift stack shows work shifts only, paid-leave days are skipped — user request (2.43, b144)
+2026-11-29 — FIX_PLAN_5 in 3 stages: 1 data and money (2.44, b145), 2 UI and accessibility (2.45, b146), 3 cleanup and 200 % zoom (2.46, b147); each stage gets its own version, full test run and the user's Expo check before the next — user's answers in the audit question round
+2026-11-29 — P5 kept: paid leave on a weekend or holiday keeps adding norm credit; the user paints the days the employer counts — employers count leave days differently, a fixed rule would be wrong for some
+2026-11-29 — A1 kept: out-of-month calendar days stay faded so the month's start and end are visible — user decision after the audit
+2026-11-29 — I1 kept: the tab bar stays translucent (the wanted Liquid Glass look); on the iPhone the bar is the native glass island anyway — user decision after the audit
+2026-11-29 — Day-sheet "Public holiday" mark counts toward the month norm only while the holiday premium is on; with the premium off the hidden mark changes no pay — the toggle is hidden then, so a hidden mark must not change pay
+2026-11-29 — P6: the Expo app shares the backup with React Native Share.share on iOS, so "Last backup" is recorded only on a real completion signal; expo-sharing 58 gives no completion state, Android keeps it and stays unverified — the audit found the receipt was recorded before the share sheet was answered
+2026-11-29 — P2: the Backup page gets a "Restore previous data" row when the safety copy exists (confirm; the current data becomes the new safety copy); a restore is cancelled with a message when the safety copy cannot be written — the audit found the promised safety copy could not be restored
