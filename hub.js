@@ -18,12 +18,27 @@ function dnum(v,k,pitch,o={}){ const r=Math.round(v), pre=o.pre||'', suf=o.suf||
     : `<span class="${o.fb||'dfb'}" ${at}>${esc(f)}</span>`; }
 function histCard(){ const H=histData(); if(H.every(h=>h.total<=0)&&!(yearTotals(state.viewY).grand>0)) return ''; // hide until there is any history to show (or the shown year has pay: the year row stays reachable)
   const max=Math.max(1,...H.map(h=>h.total)), sel=H.length-1,
-    bars=H.map((h,i)=>`<button class="histbar${i===sel?' on':''}" data-action="histBar:${i}" aria-label="${cap(monthName(h.m,true))} ${h.y}: ${fmtN(h.total)} ${cur()}">
+    bars=H.map((h,i)=>`<button class="histbar${i===sel?' on':''}" data-action="histBar:${i}" data-ym="${h.y}-${h.m}" aria-label="${cap(monthName(h.m,true))} ${h.y}: ${fmtN(h.total)} ${cur()}">
       <span class="hbtrack"><span class="hbfill" style="height:${Math.max(4,Math.round(h.total/max*100))}%;--j:${i}"><span class="htip" aria-hidden="true">${fmtN(h.total)}</span></span></span>
       <span class="hblbl">${cap(monthName(h.m,false)).slice(0,3)}</span></button>`).join('');
   return `<div class="card hchart in" style="--i:7">
     <div class="hhdr">${dtitle(tr('Last 6 months'),7,hubIn()-118)}<button class="glass press hpill" data-action="openYear"><span>${tr('Total {y}',{y:state.viewY})}</span><i>${I.chevron}</i></button></div>
     <div class="histchart">${bars}</div></div>`; }
+let histT=0, histFin=null; // the running chart motion's cleanup: a newer motion drops it, settleMotion (Reduce Motion turned on) runs it at once
+function histSnap(){ const c=document.querySelector('#screen .histchart'); if(!c) return null; // the chart as on screen (running transforms included), for histMotion
+  return {y:state.viewY,m:state.viewM,bars:[...c.querySelectorAll('.histbar:not([aria-hidden])')].map(b=>({k:b.dataset.ym,l:b.getBoundingClientRect().left,w:b.getBoundingClientRect().width,h:b.querySelector('.hbfill').getBoundingClientRect().height,o:+getComputedStyle(b).opacity,html:b.outerHTML}))}; }
+function histMotion(old){ const dm=old?(state.viewY-old.y)*12+state.viewM-old.m:0, c=document.querySelector('#screen .histchart'); if(!dm||!c||reduce) return; // conveyor: the months slide by dm, keyed by month
+  const bs=[...c.querySelectorAll('.histbar')], cl=c.getBoundingClientRect().left, was=new Map(old.bars.map(b=>[b.k,b])), pitch=bs.length>1?bs[1].getBoundingClientRect().left-bs[0].getBoundingClientRect().left:0,
+    off=Math.sign(dm)*Math.min(Math.abs(dm),6)*pitch, o={duration:MO.d3,easing:MO.out}, ghosts=[]; clearTimeout(histT); c.classList.add('moving');
+  bs.forEach(b=>{ const a=was.get(b.dataset.ym); was.delete(b.dataset.ym);
+    if(!a){ b.animate([{transform:`translateX(${off}px)`,opacity:0},{transform:'none',opacity:1}],o); return; }
+    b.animate([{transform:`translateX(${a.l-b.getBoundingClientRect().left}px)`,opacity:a.o},{transform:'none',opacity:1}],o); // from where it was, incl. a half-faded bar of an interrupted motion
+    const f=b.querySelector('.hbfill'), h=f.getBoundingClientRect().height, r=h>0?a.h/h:1;
+    if(Math.abs(r-1)>.01) f.animate([{transform:`scaleY(${r})`},{transform:'none'}],o); });
+  was.forEach(a=>{ const g=document.createElement('div'); g.innerHTML=a.html; const e=g.firstElementChild; e.classList.remove('on','pop'); e.setAttribute('aria-hidden','true'); e.inert=true; e.tabIndex=-1;
+    e.style.cssText=`position:absolute;top:0;left:${a.l-cl}px;width:${a.w}px;max-width:none;pointer-events:none`; e.querySelector('.hbfill').style.height=a.h+'px'; c.appendChild(e); ghosts.push(e);
+    e.animate([{transform:'none',opacity:1},{transform:`translateX(${-off}px)`,opacity:0}],{...o,fill:'forwards'}); });
+  histFin=pop=>{ clearTimeout(histT); histFin=null; ghosts.forEach(e=>e.remove()); c.classList.remove('moving'); if(pop)c.querySelector('.histbar.on')?.classList.add('pop'); }; histT=setTimeout(histFin,MO.d3,1); } // the value pill pops in once the bars have landed
 function histSelect(i){ if(!histData()[i]) return; // surgical: the tapped bar takes the tooltip, no hub re-render
   document.querySelectorAll('.histbar').forEach((b,idx)=>{ b.classList.toggle('on', idx===i); b.classList.toggle('pop', idx===i); }); hap(6); }
 const BASE_COLOR='var(--g0)', OT_COLOR='var(--g1)', PREM_COLOR='var(--g2)', EXTRA_COLOR='var(--g3)'; // pay groups, in greys: one per group in the composition bar, its key rows and the breakdown rows

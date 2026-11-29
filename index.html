@@ -63,6 +63,7 @@ body.vfix .device{height:var(--vfh)!important}body.vfix #tabbar{position:absolut
   .yrbar .hbfill{background:var(--accent);opacity:.5;transform-origin:bottom}.yrbar.on .hbfill{opacity:1}
   .yrbar .hblbl{font-size:11px}
   .histbar.on .hblbl{color:var(--text);font-weight:700}
+  .histchart.moving{position:relative;clip-path:inset(-60px calc(-1*var(--hp,0px)) -30px calc(-1*var(--hp,0px)))}.histchart.moving .htip{visibility:hidden} /* conveyor motion: bars stay inside the card's sides, the pill waits until they land */
 
   /* Calendar (the day tiles, header and cards are styled in the "Calendar screen" block at the end) */
   .navbtn{width:34px;height:34px;border-radius:10px;background:var(--fill);display:flex;align-items:center;justify-content:center;color:var(--text)}
@@ -894,15 +895,15 @@ body.vfix .device{height:var(--vfh)!important}body.vfix #tabbar{position:absolut
   </div>
 </div>
 
-<script src="i18n.js?v=b142"></script>
-<script src="countries.js?v=b142"></script>
-<script src="holidays.js?v=b142"></script>
-<script src="engine.js?v=b142"></script>
-<script src="hub.js?v=b142"></script>
-<script src="calendar.js?v=b142"></script>
-<script src="settings.js?v=b142"></script>
-<script src="sheets.js?v=b142"></script>
-<script src="dots.js?v=b142"></script>
+<script src="i18n.js?v=b143"></script>
+<script src="countries.js?v=b143"></script>
+<script src="holidays.js?v=b143"></script>
+<script src="engine.js?v=b143"></script>
+<script src="hub.js?v=b143"></script>
+<script src="calendar.js?v=b143"></script>
+<script src="settings.js?v=b143"></script>
+<script src="sheets.js?v=b143"></script>
+<script src="dots.js?v=b143"></script>
 <script>
 "use strict";
 const APP_VERSION='2.42'; // display version: 1.0 … 1.10, 2.0 … (was 4.78). Asset build b<N> (script ?v= + sw.js cache) is separate and only goes up
@@ -1147,7 +1148,7 @@ function settleMotion(){ // Reduce Motion turned on mid-run: finish what runs in
   document.querySelectorAll('.calsel,#sheet,#screen').forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
   const sh=document.getElementById('sheet'); if(sh){ clearTimeout(sh._sb); clearTimeout(sh._openT); sh.classList.remove('opening'); if(sh._fin)sh._fin(); } pgEnd();
   const back=document.getElementById('dlgback'); if(back&&!back.classList.contains('show')){ clearTimeout(back._t); back.innerHTML=''; }
-  countStop(1); [...delPend].forEach(f=>f());
+  countStop(1); [...delPend].forEach(f=>f()); histFin?.();
 }
 function screenHTML(){return state.tab==='calendar'?screenCalendar():state.tab==='shifts'?screenShifts():screenHub();}
 function calRepMorph(undo,h1){ const rep=document.querySelector('.daybar.rep'); if(!rep)return; // Done: the repeat card's content crossfades to the day card's (its box is shrunk by calDone's clip); the render then fills in the day card
@@ -1698,8 +1699,8 @@ function closeSheet(){if(!state.sheet)return; // already closing (e.g. the dim t
   } else if(state.sheet&&!reduce){sh.classList.remove('show');sh.classList.add('hide');}
   else sh.classList.remove('show');
   bd.classList.remove('show');state.sheet=null;setSheetInert(false);queueMicrotask(returnFocusFromSheet);} // microtask: runs after any renderScreen the caller does right after closeSheet(), so it lands on final DOM
-const hubWas=()=>state.tab==='hub'?Object.fromEntries([...document.querySelectorAll('#screen [data-k]')].map(e=>[e.dataset.k,+e.dataset.count])):null; // the figures on screen, by key
-function hubCount(was){ if(was) document.querySelectorAll('#screen [data-k]').forEach(e=>countUp(e,e.dataset.count,360,e.dataset.k in was?was[e.dataset.k]:0)); } // HUB: every figure counts from the month left to the new one
+const hubWas=()=>state.tab==='hub'?{...Object.fromEntries([...document.querySelectorAll('#screen [data-k]')].map(e=>[e.dataset.k,+e.dataset.count])),hist:histSnap()}:null; // the figures on screen, by key (+ the history chart, key hist: never a data-k)
+function hubCount(was){ if(was){ document.querySelectorAll('#screen [data-k]').forEach(e=>countUp(e,e.dataset.count,360,e.dataset.k in was?was[e.dataset.k]:0)); histMotion(was.hist); } } // HUB: every figure counts from the month left to the new one
 function changeMonth(delta){const was=hubWas();let m=state.viewM+delta,y=state.viewY;if(m<0){m=11;y--;}if(m>11){m=0;y++;}state.viewM=m;state.viewY=y;
   const n=new Date(y,m+1,0).getDate();const [,,sd]=state.selISO.split('-').map(Number);state.selISO=isoOf(y,m,Math.min(sd,n));
   const fa=document.activeElement?.dataset?.action; ringPrev=null; gridSlide=delta>0?'slideR':'slideL'; renderScreen(); gridSlide=''; hap(6);

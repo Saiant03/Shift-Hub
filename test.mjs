@@ -6082,6 +6082,43 @@ test('FP4 S2 year sheet second tap starts from the current state', async () => {
   assert.ok(r.mid !== Math.round(v.a) && r.mid !== Math.round(v.b) && r.mid > 0, 'mid-animation value ' + JSON.stringify(r)); assert.equal(r.now, r.mid, 'second job starts from the value on screen ' + JSON.stringify(r));
   assert.ok(r.sc.every(t => /scaleY/.test(t)), 'bars start from a scaleY ' + JSON.stringify(r.sc)); assert.ok(r.sc.some(t => Math.abs(parseFloat(t.match(/scaleY\(([\d.e-]+)\)/)[1]) - 1) > 0.01), 'a bar is not at rest'); assert.deepEqual(app.errors, []); await app.close();
 });
+/* FP4 S2b: the 6-month chart is a conveyor — the months slide when the HUB month changes */
+const cvOpen = async rm => { const app = await open({ onboarded: true, fill: true, salary: { net: 4000 } }, { rm }); const { page } = app;
+  await page.evaluate(() => { state.assignments = {}; for (const y of [2025, 2026, 2027]) for (let m = 0; m < 12; m++) for (let d = 1; d < 3 + ((y + m * 3) % 18); d++) state.assignments[isoOf(y, m, d)] = 'm'; state.hubDirty = true; saveState(); renderScreen(); });
+  await page.waitForTimeout(1500); return app; };
+const cvInfo = page => page.evaluate(() => { const c = document.querySelector('.histchart'); return { moving: c.classList.contains('moving'), ghosts: [...c.querySelectorAll('.histbar[aria-hidden=true]')].length, ghostInert: [...c.querySelectorAll('.histbar[aria-hidden=true]')].every(g => g.inert),
+  bars: [...c.querySelectorAll('.histbar:not([aria-hidden])')].length, tip: getComputedStyle(c.querySelector('.histbar.on .htip')).visibility, pop: c.querySelector('.histbar.on').classList.contains('pop'),
+  inl: [...c.querySelectorAll('.histbar:not([aria-hidden])')].filter(b => b.style.transform).length, lbl: c.querySelector('.histbar.on').getAttribute('aria-label'),
+  an: document.getAnimations().filter(a => a.effect && c.contains(a.effect.target) && a.playState === 'running').map(a => ({ cls: a.effect.target.className, props: a.effect.getKeyframes().flatMap(k => Object.keys(k)).filter((k, i, A) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k) && A.indexOf(k) === i), kf: a.effect.getKeyframes()[0].transform })) }; });
+test('FP4 S2b chart conveyor on next month', async () => {
+  const app = await cvOpen(false); const { page } = app; await page.evaluate(() => changeMonth(1)); await page.waitForTimeout(50);
+  let r = await cvInfo(page); const bars = r.an.filter(a => /histbar/.test(a.cls) && !/hbfill/.test(a.cls));
+  assert.ok(bars.length >= 6 && r.an.every(a => a.props.every(p => ['transform', 'opacity'].includes(p))), JSON.stringify(r.an));
+  assert.ok(bars.filter(a => /translateX/.test(a.kf || '')).length >= 5, JSON.stringify(bars));
+  assert.equal(r.ghosts, 1); assert.ok(r.ghostInert); assert.equal(r.tip, 'hidden'); assert.ok(r.moving);
+  await page.waitForTimeout(600); r = await cvInfo(page);
+  assert.deepEqual([r.ghosts, r.moving, r.pop, r.bars, r.inl, r.an.length], [0, false, true, 6, 0, 0], JSON.stringify(r));
+  assert.ok(r.lbl.includes(String(await page.evaluate(() => state.viewY))), r.lbl); assert.deepEqual(app.errors, []); await app.close();
+});
+test('FP4 S2b chart conveyor on a far jump', async () => {
+  const app = await cvOpen(false); const { page } = app;
+  await page.evaluate(() => { state.viewY = 2026; state.viewM = 0; state.selISO = isoOf(2026, 0, 5); renderScreen(); }); await page.waitForTimeout(900);
+  await page.evaluate(() => document.querySelector('[data-action=today]').click()); await page.waitForTimeout(40);
+  let r = await cvInfo(page); const moved = await page.evaluate(() => (TODAY.getFullYear() - 2026) * 12 + TODAY.getMonth());
+  assert.ok(moved >= 6, 'far enough ' + moved); assert.equal(r.ghosts, 6, JSON.stringify(r)); assert.equal(r.an.filter(a => /histbar/.test(a.cls) && !/hbfill/.test(a.cls) && /translateX/.test(a.kf || '')).length, 6, JSON.stringify(r.an));
+  await page.waitForTimeout(600); r = await cvInfo(page); assert.deepEqual([r.ghosts, r.moving, r.bars, r.inl], [0, false, 6, 0], JSON.stringify(r)); assert.deepEqual(app.errors, []); await app.close();
+});
+test('FP4 S2b chart conveyor second change starts from the screen', async () => {
+  const app = await cvOpen(false); const { page } = app; await page.evaluate(() => changeMonth(1)); await page.waitForTimeout(120);
+  await page.evaluate(() => changeMonth(1)); await page.waitForTimeout(20);
+  let r = await cvInfo(page); const fills = await page.evaluate(() => [...document.querySelectorAll('.histchart .hbfill')].flatMap(f => f.getAnimations().map(a => a.effect.getKeyframes()[0].transform)));
+  assert.ok(fills.some(t => /scaleY/.test(t) && Math.abs(parseFloat(t.match(/scaleY\(([\d.e-]+)\)/)[1]) - 1) > 0.01), 'fills start from the on-screen height ' + fills); assert.equal(r.ghosts, 1, JSON.stringify(r));
+  await page.waitForTimeout(800); r = await cvInfo(page); assert.deepEqual([r.ghosts, r.moving, r.pop, r.bars, r.inl, r.an.length], [0, false, true, 6, 0, 0], JSON.stringify(r)); assert.deepEqual(app.errors, []); await app.close();
+});
+test('FP4 S2b chart conveyor off under Reduce Motion', async () => {
+  const app = await cvOpen(true); const { page } = app; await page.evaluate(() => changeMonth(1)); await page.waitForTimeout(50);
+  const r = await cvInfo(page); assert.deepEqual([r.ghosts, r.moving, r.an.length], [0, false, 0], JSON.stringify(r)); assert.deepEqual(app.errors, []); await app.close();
+});
 test('FP4 S2 scroll hint', async () => {
   const sh = Array.from({ length: 6 }, (_, i) => ({ id: 'x' + i, name: 'Long shift name number ' + i, start: 360, end: 840, brk: 30, color: '#F2A63C', icon: 'sun', night: false }));
   const fade = (page, sel) => page.evaluate(s => { const e = document.querySelector(s), cs = getComputedStyle(e); return { fl: cs.getPropertyValue('--fl').trim(), fr: cs.getPropertyValue('--fr').trim(), o: e.scrollWidth > e.clientWidth + 1 }; }, sel);

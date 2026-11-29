@@ -1,6 +1,6 @@
 # Next steps
 
-_Updated 2026-11-26 — `main` = 2.41 / b141 (FIX_PLAN_4 stage 1, user-verified in Expo, merged bbb33ca). `Work` = 2.42 / b142 (FIX_PLAN_4 stage 2) waiting for the user's Expo check; merge `Work` → `main` only after the user confirms, then the user checks the new icon on the PWA (remove and re-add the Home Screen app)._
+_Updated 2026-11-29 — `main` = 2.41 / b141 (FIX_PLAN_4 stage 1, user-verified in Expo, merged bbb33ca). `Work` = 2.42 / b143 (FIX_PLAN_4 stage 2 confirmed in Expo 2026-11-29, plus corrective b143: conveyor motion on the HUB 6-month chart) waiting for the user's Expo check of b143; two date-dependent tests (`fix2 stage 3` 215 px, `FP4 stack easing`) fail on b142 as well — to look at; merge `Work` → `main` only after the user confirms, then the user checks the new icon on the PWA (remove and re-add the Home Screen app)._
 
 ## Next
 - ACTIVE (2026-11-24): `.claude/docs/FIX_PLAN_4.md` — stage 1 (2.41, b139: R3, R10, R11, R14, R15, 215 px truncation, today ring in the Done morph, one stack easing) and stage 2 (2.42, b142: HUB spacing B, fuller titles, year card follows the HUB month, year sheet motion, scroll hint, new black-and-white glass icon "HUB bars"). Stage 1 + correctives b140–b141 USER-VERIFIED in Expo and merged into `main` 2026-11-26 (bbb33ca); stage 2 (2.42, b142) implemented on `Work` 2026-11-26, waiting for the user's Expo check; merge after confirmation. VoiceOver (I8, M13) still deferred.
