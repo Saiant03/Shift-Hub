@@ -1,8 +1,9 @@
 # Next steps
 
-_Updated 2026-11-29 — `main` = `Work` = 2.43 / b144 (HUB stack shows work shifts only, user-verified in Expo and merged 2026-11-29; FIX_PLAN_4 closed). No active plan._
+_Updated 2026-11-29 — `main` = `Work` = 2.43 / b144 (HUB stack shows work shifts only, user-verified in Expo and merged 2026-11-29; FIX_PLAN_4 closed). No active plan. Full audit 2026-11-29 done (`AUDIT_2026-11.md`); the user decides which findings to fix._
 
 ## Next
+- AUDIT (2026-11-29): `.claude/docs/AUDIT_2026-11.md` — full read-only audit of 2.43 / b144 (all project audits, Lighthouse, axe-core, impeccable detector, break-ui, frame tracing; Chromium on Linux only). 0 blockers, 3 important (P1, P2+S1, P6), 41 minor, 11 notes. Recommended order in its "Recommendation" section. Nothing approved yet.
 - CLOSED (2026-11-29): `.claude/docs/FIX_PLAN_4.md` — stage 1 (2.41, b139: R3, R10, R11, R14, R15, 215 px truncation, today ring in the Done morph, one stack easing) and stage 2 (2.42, b142: HUB spacing B, fuller titles, year card follows the HUB month, year sheet motion, scroll hint, new black-and-white glass icon "HUB bars"). Stage 1 + correctives b140–b141 USER-VERIFIED in Expo and merged into `main` 2026-11-26 (bbb33ca); stage 2 (2.42, b142) + corrective b143 (conveyor motion on the HUB 6-month chart) USER-VERIFIED in Expo and merged into `main` 2026-11-29. VoiceOver (I8, M13) still deferred.
 - Redesign stages 0–7 (2.13–2.32) are done and user-verified in Expo. Build plan `.claude/docs/REDESIGN_BUILD_PLAN.md` is closed; mockups: https://claude.ai/artifact/TfH1wL3s8buHiNF82bA3nE; `.claude/docs/REDESIGN_MOCKUP_SPEC.md` kept for reference.
 - 2.11 (b102) Expo hardening user-verified in Expo (2026-11-12), incl. a real reminder (on time, once). The 2026-11 audit is done for the web/Expo build. App Store items belong to the future native Swift app (user, 2026-11-11).
