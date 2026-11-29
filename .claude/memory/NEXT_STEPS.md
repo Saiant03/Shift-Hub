@@ -1,6 +1,6 @@
 # Next steps
 
-_Updated 2026-11-29 — `main` = 2.42 / b143 (FIX_PLAN_4 closed, all user-verified). `Work` = 2.43 / b144: the HUB upcoming-shift stack skips paid-leave days (shows the next work shift) — waiting for the user's Expo check, then merge. No active plan._
+_Updated 2026-11-29 — `main` = `Work` = 2.43 / b144 (HUB stack shows work shifts only, user-verified in Expo and merged 2026-11-29; FIX_PLAN_4 closed). No active plan._
 
 ## Next
 - CLOSED (2026-11-29): `.claude/docs/FIX_PLAN_4.md` — stage 1 (2.41, b139: R3, R10, R11, R14, R15, 215 px truncation, today ring in the Done morph, one stack easing) and stage 2 (2.42, b142: HUB spacing B, fuller titles, year card follows the HUB month, year sheet motion, scroll hint, new black-and-white glass icon "HUB bars"). Stage 1 + correctives b140–b141 USER-VERIFIED in Expo and merged into `main` 2026-11-26 (bbb33ca); stage 2 (2.42, b142) + corrective b143 (conveyor motion on the HUB 6-month chart) USER-VERIFIED in Expo and merged into `main` 2026-11-29. VoiceOver (I8, M13) still deferred.
