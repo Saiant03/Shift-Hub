@@ -285,15 +285,15 @@ test('pay: hourly rate and per-day premiums', async () => {
   const r = await engine(() => { const A = (iso, id, meta) => { state.assignments[iso] = id; if (meta) state.dayMeta[iso] = meta; };
     const d = iso => { const [y, m, dd] = iso.split('-').map(Number); return dayBreakdown({ iso, y, m: m - 1, d: dd }, baseHourly(y, m - 1)); };
     A('2026-09-01', 'm'); A('2026-09-05', 'm'); A('2026-09-02', 'n'); A('2026-09-06', 'n'); A('2026-12-01', 'm'); A('2026-09-07', 'hol'); A('2026-09-13', 'hol');
-    A('2026-09-03', 'm', { otDay: 2, otNight: 1, holiday: false }); A('2026-09-12', 'm', { otDay: 0, otNight: 1, holiday: false }); A('2026-09-08', 'm', { otDay: 0, otNight: 0, holiday: true }); saveState();
-    return { wd: workingDaysInMonth(2026, 8), wdDec: workingDaysInMonth(2026, 11), bh: baseHourly(2026, 8), wk: d('2026-09-01').total, sat: d('2026-09-05').total,
+    A('2026-09-03', 'm', { otDay: 2, otNight: 1, holiday: false }); A('2026-09-12', 'm', { otDay: 0, otNight: 1, holiday: false }); A('2026-11-10', 'm', { otDay: 0, otNight: 0, holiday: true }); saveState(); // a marked day also leaves its month's norm, so it sits in Nov, away from the Sep rate
+    return { wd: workingDaysInMonth(2026, 8), wdDec: workingDaysInMonth(2026, 11), wdNov: workingDaysInMonth(2026, 10), bh: baseHourly(2026, 8), wk: d('2026-09-01').total, sat: d('2026-09-05').total,
       night: d('2026-09-02').total, nightSun: d('2026-09-06').total, hol: d('2026-12-01').total, ot: d('2026-09-03'), otWe: d('2026-09-12'),
-      leave: d('2026-09-07').total, leaveSun: d('2026-09-13').total, marked: d('2026-09-08').total }; });
+      leave: d('2026-09-07').total, leaveSun: d('2026-09-13').total, marked: d('2026-11-10').total, bhNov: baseHourly(2026, 10) }; });
   assert.equal(r.wd, 22); assert.equal(r.wdDec, 21); near(r.bh, BH, 'hourly');
   near(r.wk, B, 'weekday'); near(r.sat, B * 1.1, 'Saturday +10%'); near(r.night, B * 1.25, 'night +25%'); near(r.nightSun, B * 1.35, 'night on Sunday');
   near(r.hol, 4000 / 168 * 8 * 2, 'RO public holiday 1 Dec +100% (Dec: 21 working days)');
   near(r.ot.otDay, BH * 1.75 * 2, 'OT day'); near(r.ot.otNight, BH * 2.0, 'OT night = OT% + night%'); near(r.ot.total, B + BH * (3.5 + 2.0), 'OT day total');
-  near(r.otWe.otNight, BH * 2.1, 'OT night on a Saturday'); near(r.leave, B, 'paid leave'); near(r.leaveSun, B, 'paid leave on Sunday: base only'); near(r.marked, B * 2, 'day marked as holiday');
+  near(r.otWe.otNight, BH * 2.1, 'OT night on a Saturday'); near(r.leave, B, 'paid leave'); near(r.leaveSun, B, 'paid leave on Sunday: base only'); near(r.marked, r.bhNov * 8 * 2, 'day marked as holiday'); near(r.bhNov, 4000 / (r.wdNov * 8), 'Nov rate'); assert.equal(r.wdNov, 19, 'Nov 2026: 21 weekdays − 30 Nov (St Andrew) − the marked 10 Nov');
 });
 test('pay: base is pro-rata, capped at net; paid leave counts toward the norm', async () => {
   const r = await engine(() => { const wd = monthISOs(2026, 8).filter(x => !isWeekend(x.y, x.m, x.d));
@@ -6159,6 +6159,88 @@ test('FP4 S2 icon files', async () => {
   const app = await open(); const b64 = fs.readFileSync(new URL('./icon.png', import.meta.url)).toString('base64');
   const px = await app.page.evaluate(async b => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return { corner: [...x.getImageData(2, 2, 1, 1).data], pill: [...x.getImageData(366, 300, 1, 1).data] }; }, b64);
   assert.ok(px.corner.slice(0, 3).every(v => v < 24), 'corner near black ' + px.corner); assert.ok(px.pill.slice(0, 3).every(v => v > 240), 'pill white ' + px.pill); await app.close();
+});
+
+/* ===== A26 audit fixes (stage 1) ===== */
+// Oct 2026, RO: 22 weekdays, no public holiday in October. net 5000, 8 h norm → norm 176 h. 'm' = 06:30–15:30 −60 = 8 paid h.
+test('A26 P1: a day marked holiday in the day sheet lowers the month norm', async () => {
+  const r = await engine(() => { const wd = monthISOs(2026, 9).filter(x => !isWeekend(x.y, x.m, x.d) && x.iso !== '2026-10-14');
+    state.salary.net = 5000; wd.forEach(x => state.assignments[x.iso] = 'm'); saveState(); clearHolidayCache();
+    const a = { wd: workingDaysInMonth(2026, 9), base: monthTotals(2026, 9).base };
+    state.dayMeta['2026-10-14'] = { holiday: true }; state.salary.holiday.on = true; saveState(); clearHolidayCache();
+    const b = { wd: workingDaysInMonth(2026, 9), base: monthTotals(2026, 9).base };
+    state.salary.holiday.on = false; saveState(); clearHolidayCache(); // the day-sheet toggle is hidden with the premium off, so the mark must not lower the norm
+    return { a, b, c: { wd: workingDaysInMonth(2026, 9), base: monthTotals(2026, 9).base } }; });
+  assert.equal(r.a.wd, 22); near(r.a.base, 5000 * 168 / 176, 'unmarked: 21 worked days × 8 h / (22 × 8 h) = 4772.73');
+  assert.equal(r.b.wd, 21, 'marked day leaves the norm'); near(r.b.base, 5000, 'marked: 168 h / (21 × 8 h) = full net');
+  assert.equal(r.c.wd, 22, 'premium off: the mark is ignored'); near(r.c.base, 5000 * 168 / 176, 'premium off: 4772.73');
+});
+test('A26 P3: overtime hours stay out of the totals and the HUB paid hours while overtime is off', async () => {
+  const r = await engine(() => { state.assignments['2026-10-05'] = 'm'; state.dayMeta['2026-10-05'] = { otDay: 2, otNight: 1, holiday: false };
+    state.assignments['2026-10-06'] = 'm'; state.tab = 'hub'; state.viewY = 2026; state.viewM = 9;
+    const run = on => { state.salary.overtime.on = on; saveState(); renderScreen(); const t = monthTotals(2026, 9);
+      return { ot: t.otDayH + t.otNightH, ph: +document.querySelector('[data-k=ph]').dataset.count, otPay: t.otTotal }; };
+    return { off: run(false), on: run(true) }; });
+  assert.equal(r.off.ot, 0); assert.equal(r.off.ph, 16, 'two 8 h shifts only'); assert.equal(r.off.otPay, 0);
+  assert.equal(r.on.ot, 3); assert.equal(r.on.ph, 19, 'overtime on: 16 + 3'); assert.ok(r.on.otPay > 0);
+});
+test('A26 P9: empty shift and holiday names are saved translated', async () => {
+  const app = await open({ onboarded: true, lang: 'ro' }); const { page } = app;
+  await page.evaluate(() => openNewShift()); await page.waitForTimeout(500);
+  await page.click('#sheet [data-action="shiftSave"]'); await page.waitForTimeout(700);
+  const sh = await page.evaluate(() => state.shifts[state.shifts.length - 1].name);
+  assert.notEqual(sh, 'Shift'); assert.equal(sh, await page.evaluate(() => TR.ro['Shift']));
+  await page.evaluate(() => { state.sheet = 'stHol'; renderSheet(); }); await page.waitForTimeout(500);
+  await page.click('[data-action="chAdd"]');
+  const ho = await page.evaluate(() => state.region.customHolidays[state.region.customHolidays.length - 1].name);
+  assert.notEqual(ho, 'Holiday'); assert.equal(ho, await page.evaluate(() => TR.ro['Holiday'])); assert.deepEqual(app.errors, []); await app.close();
+});
+const A26_RESTORE = { app: 'shifthub', v: 4, data: { salary: { net: 7777 } } };
+test('A26 P2: restore keeps a safety copy that can be restored again, swapping both ways', async () => {
+  const app = await open({ onboarded: true, salary: { net: 3000 } }); const { page } = app; await openBackupSheet(page);
+  assert.equal(await page.$('[data-action="restorePrev"]'), null, 'no row before any restore');
+  await pickFile(page, tmpFile('a26.json', JSON.stringify(A26_RESTORE))); await page.click('[data-dlg="ok"]'); await page.waitForTimeout(500);
+  let r = await page.evaluate(() => ({ net: state.salary.net, prev: JSON.parse(localStorage.getItem('shifthub_v4_prev')).salary.net }));
+  assert.deepEqual(r, { net: 7777, prev: 3000 });
+  await openBackupSheet(page); assert.ok(await page.$('[data-action="restorePrev"]'), 'Restore previous data row');
+  await page.click('[data-action="restorePrev"]'); await page.waitForTimeout(400); await page.click('[data-dlg="ok"]'); await page.waitForTimeout(500);
+  r = await page.evaluate(() => ({ net: state.salary.net, prev: JSON.parse(localStorage.getItem('shifthub_v4_prev')).salary.net }));
+  assert.deepEqual(r, { net: 3000, prev: 7777 }, 'swapped'); assert.deepEqual(app.errors, []); await app.close();
+});
+test('A26 P2: restore is cancelled when the safety copy cannot be written', async () => {
+  const app = await open({ onboarded: true, salary: { net: 3000 } }); const { page } = app; await openBackupSheet(page);
+  await page.evaluate(() => { const f = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'shifthub_v4_prev') throw new Error('QuotaExceededError'); return f.call(this, k, v); }; });
+  await pickFile(page, tmpFile('a26q.json', JSON.stringify(A26_RESTORE))); await page.click('[data-dlg="ok"]'); await page.waitForTimeout(400);
+  const r = await page.evaluate(() => ({ net: state.salary.net, stored: JSON.parse(localStorage.getItem('shifthub_v4')).salary.net, toast: document.getElementById('toast').textContent }));
+  assert.equal(r.net, 3000); assert.equal(r.stored, 3000); assert.equal(r.toast, 'Not enough storage for a safety copy. Restore cancelled.'); assert.deepEqual(app.errors, []); await app.close();
+});
+test('A26 S1: unreadable saved data is kept, announced once, and can be copied from Backup', async () => {
+  for (const keep of [true, false]) {
+    const app = await open({ onboarded: true }, { init: keep ? () => localStorage.setItem('shifthub_v4', '{bad json')
+      : () => { localStorage.setItem('shifthub_v4', '{bad json'); const f = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'shifthub_v4_corrupt') throw new Error('Quota'); return f.call(this, k, v); }; } });
+    const { page } = app; await page.waitForTimeout(300);
+    const r = await page.evaluate(() => ({ toast: document.getElementById('toast').textContent, raw: localStorage.getItem('shifthub_v4_corrupt') }));
+    assert.equal(r.toast, keep ? 'Saved data could not be read. A copy is kept in Backup.' : 'Saved data could not be read or kept.');
+    if (keep) { assert.equal(r.raw, '{bad json'); await openBackupSheet(page); assert.ok(await page.$('[data-action="copyCorrupt"]'), 'Copy damaged data row'); }
+    assert.deepEqual(app.errors, []); await app.close();
+  }
+});
+test('A26 P6: the phone records "Last backup" only after the native layer reports the share', async () => {
+  const app = await open({ onboarded: true, lastBackupAt: null }, { init: () => { window.ReactNativeWebView = { postMessage(m) { (window._msgs = window._msgs || []).push(m); } }; } });
+  const { page } = app; await openBackupSheet(page);
+  await page.click('[data-action="backupDownload"]'); await page.waitForTimeout(200);
+  const st = () => page.evaluate(() => ({ at: state.lastBackupAt, trust: document.querySelector('.bkinfo').textContent }));
+  assert.ok(await page.evaluate(() => window._msgs.some(m => m.startsWith('backup:'))), 'message posted');
+  assert.equal((await st()).at, null); await page.evaluate(() => shBackupDone(0)); assert.equal((await st()).at, null, 'cancelled share marks nothing');
+  await page.evaluate(() => shBackupDone(1)); await page.waitForTimeout(200); const s = await st();
+  assert.ok(s.at > 0); assert.ok(!s.trust.includes('never'), s.trust); assert.deepEqual(app.errors, []); await app.close();
+});
+// Hand computation (net 5000, norm 22 × 8 = 176 h): 20 weekdays worked = 160 h → 5000 × 160/176 = 4545.45; the same plus 8 h paid leave on Sat 3 Oct = 168 h → 4772.73
+test('A26 P5: paid leave painted on a weekend still adds norm credit (pinned behaviour)', async () => {
+  const r = await engine(() => { const wd = monthISOs(2026, 9).filter(x => !isWeekend(x.y, x.m, x.d)).slice(0, 20);
+    state.salary.net = 5000; wd.forEach(x => state.assignments[x.iso] = 'm'); saveState(); const a = monthTotals(2026, 9).base;
+    state.assignments['2026-10-03'] = 'hol'; saveState(); return { a, b: monthTotals(2026, 9).base }; });
+  near(r.a, 5000 * 160 / 176, 'without the Saturday leave'); near(r.b, 5000 * 168 / 176, 'with it');
 });
 
 let failed = 0;

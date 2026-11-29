@@ -4,7 +4,7 @@
    Fixed reference, so bonuses stay stable regardless of how many days are worked. */
 function monthISOs(y,m){ const n=new Date(y,m+1,0).getDate(); const out=[]; for(let d=1;d<=n;d++) out.push({iso:isoOf(y,m,d),y,m,d}); return out; }
 function workingDaysInMonth(y,m){ let c=0; const n=new Date(y,m+1,0).getDate();
-  for(let d=1;d<=n;d++){ if(!isWeekend(y,m,d) && !isPublicHoliday(y,m,d)) c++; } return c; }
+  for(let d=1;d<=n;d++){ if(!isWeekend(y,m,d) && !isPublicHoliday(y,m,d) && !(state.salary.holiday.on && metaOf(isoOf(y,m,d)).holiday)) c++; } return c; }
 function baseHourly(y,m){ const wd=workingDaysInMonth(y,m); return wd>0 ? state.salary.net/(wd*state.region.stdHours) : 0; }
 // Enabled fractions (0 when the bonus is turned off for this workplace)
 function pctOf(k){ const b=state.salary[k]; return b&&b.on ? (b.pct||0)/100 : 0; }
@@ -31,12 +31,12 @@ function dayBreakdown(x, bh, cap=1){
   const fN=pctOf('night'), fW=pctOf('weekend'), fH=pctOf('holiday'), otOn=state.salary.overtime.on, fO=pctOf('overtime');
   const otDay = otOn ? bh*(1+fO+(we?fW:0)+(ho?fH:0))*m.otDay : 0;
   const otNight = otOn ? bh*(1+fO+fN+(we?fW:0)+(ho?fH:0))*m.otNight : 0;
-  if(!s) return otDay||otNight ? {s:null,base:0,night:0,weekend:0,holiday:0,otDay,otNight,reg:0,we,ho,otD:m.otDay,otN:m.otNight,vac:false,otOnly:true,
+  if(!s) return otDay||otNight ? {s:null,base:0,night:0,weekend:0,holiday:0,otDay,otNight,reg:0,we,ho,otD:otOn?m.otDay:0,otN:otOn?m.otNight:0,vac:false,otOnly:true,
                     total:otDay+otNight} : null; // called in on a day off: overtime pay only — not a work day, not part of the norm
   const night = s.night ? fN*bh*nightHours(s) : 0;
   const weekend = we ? fW*base : 0;
   const holiday = ho ? fH*base : 0;
-  return {s,base:base*cap,night,weekend,holiday,otDay,otNight,reg,we,ho,otD:m.otDay,otN:m.otNight,vac:false,
+  return {s,base:base*cap,night,weekend,holiday,otDay,otNight,reg,we,ho,otD:otOn?m.otDay:0,otN:otOn?m.otNight:0,vac:false,
           total:base*cap+night+weekend+holiday+otDay+otNight};
 }
 function shiftEst(d,paidMin){ const bh=baseHourly(TODAY.getFullYear(),TODAY.getMonth()), base=bh*(paidMin/60); // typical-weekday estimate: base pro-rata + the shift's own night premium, no weekend/holiday/OT

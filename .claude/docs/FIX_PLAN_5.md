@@ -24,7 +24,7 @@ Findings: P1, P2 with S1, P3, P6, P9, and P5 as a pinned test only.
 
 Tests: one test per item, each red on the old code. Full suite `node test.mjs`, waited for. Playwright screenshots of the touched screens at 320, 390 and 430 px, light and dark. `pageerror` stays empty.
 
-Status: implemented on `Work` (2.44, b145). `node test.mjs` 499/501: the 2 failures are pre-existing and date-dependent (they fail the same way on 557833b on 2026-11-29): "fix2 stage 3 … true 215 px viewport" (Calendar day card 242 px wide in a 181 px slot) and "FP4 S2 HUB spacing (320x640)" (the "This week" title row wraps, 41 px instead of 16). Proposed for stage 3 (narrow widths). Waiting for the user's Expo check on the iPhone. Stage 2 starts only after that check.
+Status: implemented on `Work` (2.44, b145). `node test.mjs` 499/501: the 2 failures are pre-existing and date-dependent (they fail the same way on 557833b on 2026-11-29): "fix2 stage 3 … true 215 px viewport" (Calendar day card 242 px wide in a 181 px slot) and "FP4 S2 HUB spacing (320x640)" (the "This week" title row wraps, 41 px instead of 16). Proposed for stage 3 (narrow widths). USER-VERIFIED in Expo on the iPhone 2026-11-29; merged into `main`.
 
 ## Stage 2 — "UI and accessibility" (2.45, b146)
 
@@ -39,7 +39,7 @@ Findings: A2, X1, X2, X3, X4, A3, M1, D1.
 7. **M1.** The scroll-hint edge fade stays under Reduce Motion (it is not a motion effect).
 8. **D1.** The toast shadow becomes neutral.
 
-Status: planned. Starts after the user's Expo check of stage 1.
+Status: Next (new session).
 
 ## Stage 3 — "Cleanup and 200 % zoom" (2.46, b147)
 

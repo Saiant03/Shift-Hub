@@ -78,14 +78,16 @@ async function shareBackup(name, json) {
   if (!/^shifthub-backup-\d{4}-\d{2}-\d{2}\.json$/.test(name)) { // the page always sends this form; never let it pick another path
     const t = new Date(); name = 'shifthub-backup-' + new Date(t - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) + '.json';
   }
+  const done = (ok) => { if (web) web.injectJavaScript('window.shBackupDone&&window.shBackupDone(' + (ok ? 1 : 0) + ');true;'); }; // the page records "Last backup" only now
   try {
     if (!(await Sharing.isAvailableAsync())) throw new Error('sharing unavailable');
     const file = new File(Paths.cache, name);
     file.create({ overwrite: true });
     file.write(json);
-    await Sharing.shareAsync(file.uri, { mimeType: 'application/json', UTI: 'public.json', dialogTitle: name });
+    if (Platform.OS === 'ios') { const r = await Share.share({ url: file.uri }); done(r && r.action === Share.sharedAction); } // iOS reports completed vs dismissed; expo-sharing does not
+    else { await Sharing.shareAsync(file.uri, { mimeType: 'application/json', UTI: 'public.json', dialogTitle: name }); done(true); }
   } catch (_) {
-    try { Share.share({ message: json }); } catch (_) {}
+    try { Share.share({ message: json }).then((r) => done(Platform.OS !== 'ios' || (r && r.action === Share.sharedAction)), () => {}); } catch (_) {}
   }
 }
 function onWebMessage(e) {

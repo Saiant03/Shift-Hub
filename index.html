@@ -895,18 +895,18 @@ body.vfix .device{height:var(--vfh)!important}body.vfix #tabbar{position:absolut
   </div>
 </div>
 
-<script src="i18n.js?v=b144"></script>
-<script src="countries.js?v=b144"></script>
-<script src="holidays.js?v=b144"></script>
-<script src="engine.js?v=b144"></script>
-<script src="hub.js?v=b144"></script>
-<script src="calendar.js?v=b144"></script>
-<script src="settings.js?v=b144"></script>
-<script src="sheets.js?v=b144"></script>
-<script src="dots.js?v=b144"></script>
+<script src="i18n.js?v=b145"></script>
+<script src="countries.js?v=b145"></script>
+<script src="holidays.js?v=b145"></script>
+<script src="engine.js?v=b145"></script>
+<script src="hub.js?v=b145"></script>
+<script src="calendar.js?v=b145"></script>
+<script src="settings.js?v=b145"></script>
+<script src="sheets.js?v=b145"></script>
+<script src="dots.js?v=b145"></script>
 <script>
 "use strict";
-const APP_VERSION='2.43'; // display version: 1.0 … 1.10, 2.0 … (was 4.78). Asset build b<N> (script ?v= + sw.js cache) is separate and only goes up
+const APP_VERSION='2.44'; // display version: 1.0 … 1.10, 2.0 … (was 4.78). Asset build b<N> (script ?v= + sw.js cache) is separate and only goes up
 /* ShiftHub v4 — web prototype for a future SwiftUI app. English UI.
    Salary: base hourly = net / paid hours in the shown month.
    Base per day = baseHourly*paidHours. Bonuses stack ADDITIVELY as % of base:
@@ -1557,7 +1557,8 @@ function normalize(o){ o=o&&typeof o==='object'?o:{}; const D=JSON.parse(JSON.st
   n.lang=LANGS.some(l=>l[0]===o.lang)?o.lang:D.lang;
   n.lastBackupAt=num(o.lastBackupAt,0,9e15,null);
   return n; }
-function loadState(){ let o; try{ o=JSON.parse(localStorage.getItem('shifthub_v4')); }catch(e){ try{ localStorage.setItem('shifthub_v4_corrupt', localStorage.getItem('shifthub_v4')); }catch(_){} return; } if(!o) return;
+let corruptKept=null; // null: saved data was readable; else whether the unreadable raw text was kept
+function loadState(){ let o; try{ o=JSON.parse(localStorage.getItem('shifthub_v4')); }catch(e){ try{ localStorage.setItem('shifthub_v4_corrupt', localStorage.getItem('shifthub_v4')); corruptKept=true; }catch(_){ corruptKept=false; } return; } if(!o) return;
   const n=normalize(o); SK.forEach(k=>state[k]=n[k]); clearHolidayCache(); if(!o.region||o.region.nf!==1) saveState(); } // store the one-time number-format migration
 
 /* ===== Backup & restore (full state as versioned JSON) ===== */
@@ -1578,25 +1579,26 @@ function downloadBackup(){const t=exportBackup();
   // Expo WebView: <a download> + blob is unreliable on iOS WKWebView (it ends up saving the page HTML, not our JSON) — hand the backup to the native layer, which opens the iOS share sheet (Save to Files / Mail / AirDrop) with exactly this JSON.
   if(window.ReactNativeWebView&&window.ReactNativeWebView.postMessage){
     window.ReactNativeWebView.postMessage('backup:'+fname+'\n'+t);
-    markBackup();toast(tr('Backup ready'));return;
+    return;
   }
   // Standalone / installed PWA: native file download
   try{const blob=new Blob([t],{type:'application/json'});const url=URL.createObjectURL(blob);
     const a=document.createElement('a');a.href=url;a.download=fname;
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);markBackup();toast(tr('Backup downloaded'));
   }catch(e){copyBackup();}}
+window.shBackupDone=ok=>{ if(ok){ markBackup(); toast(tr('Backup ready')); } }; // the native layer reports a finished share
 function applyBackup(obj){ // replaces EVERYTHING: keys missing from the backup return to defaults instead of mixing with the current data
-  try{ localStorage.setItem('shifthub_v4_prev', localStorage.getItem('shifthub_v4')||''); }catch(e){} // one-step safety copy of what is being replaced
+  try{ localStorage.setItem('shifthub_v4_prev', localStorage.getItem('shifthub_v4')||''); }catch(e){ hap(6); toast(tr('Not enough storage for a safety copy. Restore cancelled.')); return false; } // one-step safety copy of what is being replaced
   const n=normalize(obj.data); SK.forEach(k=>state[k]=n[k]);
   try{ document.documentElement.lang=state.lang; }catch(e){}
-  clearHolidayCache(); closeSheet(); saveState(); renderAll(); }
+  clearHolidayCache(); closeSheet(); saveState(); renderAll(); return true; }
 function restoreFromText(text){
   if(!text||!text.trim()){toast(tr('Paste a backup or pick a file'));return;}
   if(text.length>8e6){toast(tr('Invalid backup file'));return;}
   let obj;try{obj=JSON.parse(text);}catch(e){toast(tr('Invalid backup file'));return;}
   if(!obj||obj.app!=='shifthub'||!obj.data||typeof obj.data!=='object'||Array.isArray(obj.data)||!SK.concat('netMonthly').some(k=>k in obj.data)){toast(tr('Not a ShiftHub backup'));return;} // netMonthly: pre-v4 format
   if(obj.v>4){toast(tr('This backup was made by a newer version of Shift Hub'));return;} // never half-apply a format this build doesn't know
-  confirmDialog(tr('Restore backup?'),tr('This replaces all current shifts, salary and calendar data on this device. A safety copy of your current data stays on this device.'),tr('Restore'),()=>{applyBackup(obj);toast(tr('Backup restored'));});}
+  confirmDialog(tr('Restore backup?'),tr('This replaces all current shifts, salary and calendar data on this device. A safety copy of your current data stays on this device.'),tr('Restore'),()=>{if(applyBackup(obj))toast(tr('Backup restored'));});}
 
 /* ===== Color picker interactions ===== */
 function updatePickerUI(){
@@ -1673,7 +1675,7 @@ function openShift(id){const s=shiftById(id);state.editingId=id;state.isNew=fals
 function openNewShift(){state.editingId=null;state.isNew=true;state.d={name:'',start:540,end:1020,brk:60,color:'#6366F1',icon:'briefcase',night:false,vac:false};
   state.pk=hexToHsv('#6366F1');state.sheet='shift';renderSheet();}
 function saveShift(){const nameEl=document.getElementById('shname');if(nameEl)state.d.name=nameEl.value.trim();
-  state.d.color=draftColor(); if(!state.d.name)state.d.name='Shift';
+  state.d.color=draftColor(); if(!state.d.name)state.d.name=tr('Shift');
   if(state.d.start===state.d.end){ hap(6); toast(tr("Start and end can't be the same.")); return; }
   if(state.isNew&&state.shifts.filter(s=>!s.vac).length>=100){ hap(6); toast(tr('You can add up to {n}.',{n:100})); return; }
   if(!state.isNew&&state.shifts.filter(s=>!s.vac&&s.id!==state.editingId).length+(state.d.vac?0:1)>100){ hap(6); toast(tr('You can add up to {n}.',{n:100})); return; } // paid leave turned into a normal shift must not push the own shifts over the cap normalize() enforces
@@ -2078,7 +2080,7 @@ document.addEventListener('click',e=>{
     case 'chMp': state.chDraft.m=(state.chDraft.m%12)+1; if(state.chDraft.d>daysInMon(state.chDraft.m))state.chDraft.d=daysInMon(state.chDraft.m); renderSheetUpdate(); break;
     case 'chDm': state.chDraft.d=state.chDraft.d<=1?daysInMon(state.chDraft.m):state.chDraft.d-1; renderSheetUpdate(); break;
     case 'chDp': state.chDraft.d=state.chDraft.d>=daysInMon(state.chDraft.m)?1:state.chDraft.d+1; renderSheetUpdate(); break;
-    case 'chAdd': { if(state.region.customHolidays.length>=300){ hap(6); toast(tr('You can add up to {n}.',{n:300})); break; } const el=document.getElementById('chname'); const nm=((el?el.value:state.chDraft.name)||'').trim()||'Holiday'; state.region.customHolidays.push({m:state.chDraft.m,d:state.chDraft.d,name:nm}); state.chDraft={m:1,d:1,name:''}; clearHolidayCache();state.hubDirty=true;saveState();renderSheetUpdate(); } break;
+    case 'chAdd': { if(state.region.customHolidays.length>=300){ hap(6); toast(tr('You can add up to {n}.',{n:300})); break; } const el=document.getElementById('chname'); const nm=((el?el.value:state.chDraft.name)||'').trim()||tr('Holiday'); state.region.customHolidays.push({m:state.chDraft.m,d:state.chDraft.d,name:nm}); state.chDraft={m:1,d:1,name:''}; clearHolidayCache();state.hubDirty=true;saveState();renderSheetUpdate(); } break;
     case 'chDel': { const L=state.region.customHolidays, i=+arg, h=L[i]; if(!h)break;
       confirmDialog(tr('Delete holiday?'), (h.name||'—')+' · '+dayNum(h.d)+' '+monthName((h.m||1)-1,false), tr('Delete'), ()=>{ const j=L.indexOf(h); if(j<0)return; L.splice(j,1); clearHolidayCache();state.hubDirty=true;saveState();renderSheetUpdate(); }, i<L.length-1?'[data-action="chDel:'+i+'"]':'#chname'); } break;
     case 'onbNext': syncOnbNet(); if((state.onbStep||0)===ONB_COUNTRY_STEP&&!state.onbCountry){ hap(6); toast(tr('Please select your country to continue')); break; } // country drives currency, holidays & premiums — require an explicit choice
@@ -2106,6 +2108,11 @@ document.addEventListener('click',e=>{
     case 'wipeData': confirmDialog(tr('Delete all data'), tr('This permanently erases all your shifts, settings and pay data on this device. This cannot be undone.'), tr('Delete'), ()=>{ try{localStorage.removeItem('shifthub_v4');localStorage.removeItem('shifthub_v4_prev');localStorage.removeItem('shifthub_v4_corrupt');localStorage.removeItem('shifthub_tour');}catch(e){} hap([15,40,15]); location.reload(); }); break;
     case 'backupDownload': downloadBackup(); break;
     case 'backupCopy': copyBackup(); break;
+    case 'restorePrev': { let p; try{ p=JSON.parse(localStorage.getItem('shifthub_v4_prev')); }catch(e){}
+      if(!p||typeof p!=='object'||Array.isArray(p)){ toast(tr('Invalid backup file')); break; }
+      confirmDialog(tr('Restore previous data?'),tr('This brings back the data you had before the last restore. Your current data becomes the safety copy.'),tr('Restore'),()=>{ if(applyBackup({data:p})) toast(tr('Previous data restored')); }); } break;
+    case 'copyCorrupt': { const raw=localStorage.getItem('shifthub_v4_corrupt')||'';
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(raw).then(()=>toast(tr('Damaged data copied'))).catch(()=>toast(tr('Copy blocked here'))); else toast(tr('Copy blocked here')); } break;
     case 'backupRestore': {const el=document.getElementById('backuptext');restoreFromText(el?el.value:'');} break;
     case 'appear': state.appearance=arg;state.themeOpen=false;applyAppearance();saveState();renderSheetUpdate(); break;
     case 'notif': hap(6); if(remindersOn()){ state.reminders=false; saveState(); renderSheetUpdate(); } else postNative('notif:'+JSON.stringify({req:1})); break; // on only after the OS grants permission (shNotif)
@@ -2180,5 +2187,6 @@ try{ document.documentElement.lang=state.lang||'en'; }catch(e){}
 if(window.SH_NATIVE&&typeof SH_NATIVE.h24==='boolean') clock24=SH_NATIVE.h24;
 let prevIs12h=is12h(); // for refreshToday web hour-cycle detection
 renderAll();
+if(corruptKept!==null) toast(tr(corruptKept?'Saved data could not be read. A copy is kept in Backup.':'Saved data could not be read or kept.'));
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){return r.update&&r.update();}).catch(function(){});});}</script></body></html>

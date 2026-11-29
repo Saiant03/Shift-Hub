@@ -136,6 +136,8 @@ function sheetMonth(){ const y=state.monthY, ty=TODAY.getFullYear(), tm=TODAY.ge
 }
 function sheetBackup(){
   const json=exportBackup();
+  const bkRow=(act,key,lbl)=>{ let v=''; try{ v=localStorage.getItem(key)||''; }catch(e){} // saved copies (previous data, damaged data) offered as extra Restore rows
+    return v?`<div class="grp" style="margin-bottom:12px"><button class="grow press" data-action="${act}"><span style="width:20px;height:20px;display:flex;color:var(--accent-ink)">${I.upload}</span><span class="slbl">${lbl}</span></button></div>`:''; };
   const ns=state.shifts.length, nd=Object.keys(state.assignments).length, de=deOf;
   const counts=`${tr(ns===1?'{n} shift':'{n} shifts',{n:ns,de:de(ns)})} · ${tr(nd===1?'{n} assigned day':'{n} assigned days',{n:nd,de:de(nd)})}`;
   return `<div class="inner shsheet stsheet">
@@ -154,6 +156,7 @@ function sheetBackup(){
       <span style="width:20px;height:20px;display:flex;color:var(--accent-ink)">${I.upload}</span>
       <span class="slbl">${tr('Choose a backup file')}</span>
       <input type="file" id="backupfile" class="srbtn"></label></div>
+    ${bkRow('restorePrev','shifthub_v4_prev',tr('Restore previous data'))}${bkRow('copyCorrupt','shifthub_v4_corrupt',tr('Copy damaged data'))}
     <textarea id="backuptext" class="tinput" placeholder="${tr('…or paste backup JSON here')}" spellcheck="false" aria-label="${tr('…or paste backup JSON here')}" style="min-height:96px;resize:vertical;padding:14px 16px;font-family:ui-monospace,Menlo,monospace;font-size:13px"></textarea>
     <button class="bigbtn press" data-action="backupRestore" style="background:var(--bg);color:var(--text)"><span style="width:18px;height:18px;display:flex;transform:rotate(180deg)">${I.upload}</span>${tr('Restore backup')}</button>
     <p class="sfoot" style="text-align:center">${tr('Restoring replaces all current data on this device.')}</p>`)}
