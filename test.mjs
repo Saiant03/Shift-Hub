@@ -2131,7 +2131,7 @@ const DEF_NAMES = { ro: ['Dimineață', 'După-amiază', 'Noapte'], de: ['Frühs
 const namesEverywhere = page => page.evaluate(() => { const t = s => document.querySelector(s)?.textContent.replace(/\s+/g, ' ').trim() ?? null, o = {};
   const iso = Object.keys(state.assignments).sort().find(k => state.assignments[k] === 'm');
   state.sheet = null; renderSheet(); switchTab('shifts'); o.list = ['m', 'a', 'n'].map(id => document.querySelector(`[data-action="editShift:${id}"] .col div`).firstChild.textContent.trim()); // the name, without the "· night" suffix
-  o.aria = document.querySelector('[data-action="editShift:m"]').getAttribute('aria-label');
+  o.aria = t('[data-action="editShift:m"]');
   switchTab('calendar'); selectDay(iso); o.card = t('#screen [data-action="dayMeta"]'); o.cell = document.querySelector(`#calgrid [data-iso="${iso}"] [aria-label], #calgrid [data-iso="${iso}"][aria-label]`)?.getAttribute('aria-label');
   state.editMode = true; renderScreen(); o.brush = t('[data-action="brush:m"]'); state.editMode = false; renderScreen();
   openQuickDay(iso); o.quick = t('#sheet [data-action="qday:m"]'); openDayMeta(); o.day = t('#sheet .xbox');
@@ -2143,7 +2143,7 @@ test('shift names: untouched default shifts show in the app language (all six), 
   const data0 = await page.evaluate(() => JSON.stringify(JSON.parse(exportBackup()).data));
   for (const lang of ['ro', 'de']) {
     const [m, a, n] = DEF_NAMES[lang]; await page.evaluate(l => { state.lang = l; renderAll(); }, lang); const r = await namesEverywhere(page);
-    assert.deepEqual(r.list, [m, a, n], lang + ' Shifts list'); assert.ok(r.aria.startsWith(m), lang + ' list aria-label');
+    assert.deepEqual(r.list, [m, a, n], lang + ' Shifts list'); assert.ok(r.aria.startsWith(m), lang + ' list row name');
     assert.ok(r.card.includes(m), `${lang} day card: ${r.card}`); assert.ok(r.cell.includes(m), `${lang} day cell label: ${r.cell}`); assert.equal(r.brush, m, lang + ' brush');
     assert.equal(r.quick, m, lang + ' quick sheet'); assert.ok(r.day.includes(m), lang + ' day sheet: ' + r.day); assert.ok(/Dimineață|Noapte|Frühschicht|Nachtschicht/.test(r.hub) && !/Morning|Night\b/.test(r.hub), `${lang} HUB upcoming`);
     assert.ok(r.del.startsWith(m + ' '), `${lang} delete confirm: ${r.del}`);
@@ -2481,10 +2481,10 @@ test('a11y: a confirm dialog without a sheet returns focus to its opener and lea
   for (const sel of ['#tabbar [data-action="tab:hub"]', '#screen [data-action]']) {
     await page.focus(sel); const a = await page.evaluate(() => document.activeElement.dataset.action);
     await page.evaluate(() => confirmDialog('T', 'm', 'Delete', () => {})); await page.waitForTimeout(400);
-    assert.equal(await page.evaluate(() => [document.getElementById('screen').inert, document.getElementById('tabbar').inert]).then(x => x.join()), 'true,true');
+    assert.equal(await page.evaluate(() => [document.getElementById('screen').inert, !!document.getElementById('tabbar').closest('[inert]')]).then(x => x.join()), 'true,true');
     await page.keyboard.press('Escape'); await page.waitForTimeout(400);
     assert.equal(await page.evaluate(() => document.activeElement.dataset.action), a, sel);
-    assert.equal(await page.evaluate(() => [document.getElementById('screen').inert, document.getElementById('tabbar').inert]).then(x => x.join()), 'false,false');
+    assert.equal(await page.evaluate(() => [document.getElementById('screen').inert, !!document.getElementById('tabbar').closest('[inert]')]).then(x => x.join()), 'false,false');
   }
   assert.deepEqual(app.errors, []); await app.close();
 });
@@ -6241,6 +6241,72 @@ test('A26 P5: paid leave painted on a weekend still adds norm credit (pinned beh
     state.salary.net = 5000; wd.forEach(x => state.assignments[x.iso] = 'm'); saveState(); const a = monthTotals(2026, 9).base;
     state.assignments['2026-10-03'] = 'hol'; saveState(); return { a, b: monthTotals(2026, 9).base }; });
   near(r.a, 5000 * 160 / 176, 'without the Saturday leave'); near(r.b, 5000 * 168 / 176, 'with it');
+});
+
+/* ===== FP5 S2: UI and accessibility ===== */
+const fp5Seed = (extra = {}) => { const a = {}; for (const [y, m] of [[2026, 10], [2026, 11]]) for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) { const w = new Date(y, m, d).getDay(); if (w && w < 6) a[`${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`] = 'm'; }
+  return { onboarded: true, salary: { net: 4000 }, assignments: a, ...extra }; };
+const fp5Open = (extra, o = {}) => open(fp5Seed(extra), { time: '2026-11-18T10:00:00', ...o });
+const fp5Tab = (page, t) => page.evaluate(async t => { switchTab(t); await new Promise(r => setTimeout(r, 600)); }, t);
+const fp5Key = async (page, sel) => { await page.evaluate(sel => { const el = document.querySelector(sel); el.scrollIntoView({ block: 'center' }); const f = [...document.querySelectorAll('#screen button,#screen a,#screen [tabindex]')].filter(x => !x.matches('.srbtn') || x === el); (f[f.indexOf(el) - 1] || document.body).focus(); }, sel);
+  await page.keyboard.press('Tab'); await page.waitForTimeout(250); };
+test('FP5 S2 A2: a keyboard-focused hidden button shows as a visible pill', async () => {
+  const app = await fp5Open(); const { page } = app;
+  const probe = sel => page.evaluate(sel => { const el = document.querySelector(sel), r = el.getBoundingClientRect(), cs = getComputedStyle(el), after = getComputedStyle(el, '::after').content;
+    return { f: document.activeElement === el && el.matches(':focus-visible'), w: r.width, h: r.height, txt: (el.textContent.trim() || after).replace(/["']/g, ''), inVp: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight }; }, sel);
+  const chk = async (sel, what) => { await fp5Key(page, sel); const r = await probe(sel); assert.ok(r.f && r.h >= 24 && r.w >= 40 && r.inVp && r.txt && r.txt !== 'none' && r.txt !== 'normal', what + ' ' + JSON.stringify(r)); };
+  await fp5Tab(page, 'hub'); await chk('[data-action=stackNext]', 'stackNext');
+  await fp5Tab(page, 'calendar'); await chk('[data-action=quickSel]', 'quickSel');
+  await fp5Tab(page, 'shifts'); await chk('[data-action^=shiftUp]', 'shiftUp');
+  const live = await page.evaluate(() => { const r = document.getElementById('toastlive').getBoundingClientRect(); return [r.width, r.height]; }); assert.deepEqual(live, [1, 1], 'a non-button .srbtn stays hidden');
+  assert.deepEqual(app.errors, []); await app.close();
+});
+test('FP5 S2 X1: the shift row button is named by its visible content', async () => {
+  const app = await fp5Open(); const { page } = app; await fp5Tab(page, 'shifts');
+  const r = await page.evaluate(() => { const b = document.querySelector('.front.listrow'); return { aria: b.hasAttribute('aria-label'), has: b.textContent.includes(b.querySelector('.sht').textContent) }; });
+  assert.deepEqual(r, { aria: false, has: true }); assert.deepEqual(app.errors, []); await app.close();
+});
+test('FP5 S2 X2: the swipe-only delete affordance is hidden from screen readers', async () => {
+  const app = await fp5Open(); const { page } = app; await fp5Tab(page, 'shifts');
+  const r = await page.evaluate(() => { const d = document.querySelector('.swipe .del'); return [d.hasAttribute('aria-label'), d.getAttribute('aria-hidden')]; });
+  assert.deepEqual(r, [false, 'true']); assert.deepEqual(app.errors, []); await app.close();
+});
+test('FP5 S2 X3: the backup data box is a focusable labelled region', async () => {
+  const app = await fp5Open(); const { page } = app; await openBackupSheet(page);
+  const r = await page.evaluate(async () => { document.getElementById('bkdata').open = true; await new Promise(r => setTimeout(r, 300)); const j = document.querySelector('#bkdata .jsonbox'); j.focus();
+    return { ti: j.tabIndex, role: j.getAttribute('role'), label: j.getAttribute('aria-label'), want: tr('Backup data'), f: document.activeElement === j }; });
+  assert.deepEqual(r, { ti: 0, role: 'region', label: r.want, want: r.want, f: true }); assert.notEqual(r.want, ''); assert.deepEqual(app.errors, []); await app.close();
+});
+test('FP5 S2 X4: main and nav landmarks; the tab bar stays inert behind a sheet', async () => {
+  const app = await fp5Open(); const { page } = app;
+  assert.deepEqual(await page.evaluate(() => [!!document.querySelector('main#screen'), !!document.querySelector('nav #tabbar')]), [true, true]);
+  await page.evaluate(() => { state.sheet = 'settings'; renderSheet(); }); await page.waitForTimeout(600);
+  assert.equal(await page.evaluate(() => !!document.getElementById('tabbar').closest('[inert]')), true, 'tab bar inert while the sheet is open');
+  assert.deepEqual(app.errors, []); await app.close();
+});
+test('FP5 S2 A3: a keyboard-focused last element clears the floating tab bar', async () => {
+  const app = await fp5Open(); const { page } = app;
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('screen')).scrollPaddingBottom), '110px');
+  await page.evaluate(() => { const b = document.querySelectorAll('.histbar'); b[b.length - 2].focus(); }); await page.keyboard.press('Tab'); await page.waitForTimeout(500);
+  const r = await page.evaluate(() => ({ on: document.activeElement.classList.contains('histbar'), b: document.activeElement.getBoundingClientRect().bottom, t: document.getElementById('tabbar').getBoundingClientRect().top }));
+  assert.ok(r.on && r.b <= r.t, JSON.stringify(r)); assert.deepEqual(app.errors, []); await app.close();
+});
+test('FP5 S2 M1: the scroll hint fade still works under Reduce Motion', async () => {
+  const sh = Array.from({ length: 6 }, (_, i) => ({ id: 'x' + i, name: 'Long shift name number ' + i, start: 360, end: 840, brk: 30, color: '#F2A63C', icon: 'sun', night: false }));
+  const app = await fp5Open({ shifts: sh.concat([{ id: 'm', name: 'Morning', start: 390, end: 930, brk: 60, color: '#F2A63C', icon: 'sun', night: false }]) }, { rm: true }); const { page } = app;
+  await fp5Tab(page, 'calendar'); await page.evaluate(() => document.querySelector('[data-action=toggleEdit]').click()); await page.waitForTimeout(700);
+  const f = await page.evaluate(async () => { const e = document.querySelector('.screen.cal .brushbar'); e.scrollLeft = (e.scrollWidth - e.clientWidth) / 2; await new Promise(r => setTimeout(r, 150)); const cs = getComputedStyle(e); return [cs.getPropertyValue('--fl').trim(), cs.getPropertyValue('--fr').trim()]; });
+  assert.deepEqual(f, ['24px', '24px']); assert.deepEqual(app.errors, []); await app.close();
+});
+test('FP5 S2 D1: the toast shadow is neutral, not purple', async () => {
+  const app = await fp5Open(); const { page } = app;
+  const c = await page.evaluate(() => getComputedStyle(document.getElementById('toast')).boxShadow.match(/rgba?\(([^)]+)\)/)[1].split(',').map(Number));
+  assert.ok(c[0] === c[1] && c[1] === c[2], 'shadow colour ' + c); assert.deepEqual(app.errors, []); await app.close();
+});
+test('FP5 S2 week range: a month-crossing week uses short month names and fits one line', async () => {
+  let app = await fp5Open(null, { time: '2026-12-02T10:00:00' }); let t = await app.page.textContent('.hrange'); assert.ok(!/November|December/.test(t), t); assert.match(t, /Nov.*Dec/); assert.deepEqual(app.errors, []); await app.close();
+  app = await fp5Open({ lang: 'ro' }, { time: '2026-12-02T10:00:00' }); const h = await app.page.evaluate(() => document.querySelector('.hweek .hhdr').getBoundingClientRect().height); assert.ok(h < 30, 'ro header ' + h); await app.close();
+  app = await fp5Open(null, { time: '2026-11-18T10:00:00' }); t = await app.page.textContent('.hrange'); assert.ok(t.includes('November'), t); assert.deepEqual(app.errors, []); await app.close();
 });
 
 let failed = 0;

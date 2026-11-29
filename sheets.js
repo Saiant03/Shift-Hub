@@ -146,7 +146,7 @@ function sheetBackup(){
       <div style="font-size:17px;font-weight:600${state.lastBackupAt?'':';color:var(--accent-ink)'}">${tr('Last backup')}: ${state.lastBackupAt?relBackup(state.lastBackupAt):tr('never')}</div>
       <div class="muted" style="font-size:14px;margin-top:3px">${tr('Your data is saved only on this phone')}</div>
     </div>
-    ${stSec('x',1,tr('Export'),`<details id="bkdata" class="bkdata"><summary>${tr('Show data')}<span class="chevd" style="width:14px;height:14px;display:flex;color:var(--text3)">${I.chevron}</span></summary><div class="jsonbox" style="max-height:150px;font-size:11px">${esc(json)}</div></details>
+    ${stSec('x',1,tr('Export'),`<details id="bkdata" class="bkdata"><summary>${tr('Show data')}<span class="chevd" style="width:14px;height:14px;display:flex;color:var(--text3)">${I.chevron}</span></summary><div class="jsonbox" tabindex="0" role="region" aria-label="${tr('Backup data')}" style="max-height:150px;font-size:11px">${esc(json)}</div></details>
     <div class="row" style="gap:10px;margin-top:12px">
       <button class="bigbtn press" data-action="backupDownload" style="margin-top:0;flex:1;width:auto;min-width:0"><span style="width:18px;height:18px;display:flex">${I.upload}</span>${tr('Download')}</button>
       <button class="gp press" data-action="backupCopy" style="flex:1"><span class="glass" style="min-height:52px">${tr('Copy')}</span></button>
