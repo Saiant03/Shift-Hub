@@ -1,10 +1,10 @@
 "use strict";
 /* ===== HUB ===== */
-function upcomingShifts(n){ // today's assignment and the next assigned days within ~5 weeks, at most n
+function upcomingShifts(n){ // today's and the next work shifts within ~5 weeks, at most n (paid-leave days are skipped: the stack shows where you work next)
   const out=[];
   for(let i=0;i<35&&out.length<n;i++){ const dt=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+i),
     iso=isoOf(dt.getFullYear(),dt.getMonth(),dt.getDate()), s=assignedShift(iso);
-    if(s) out.push({iso,s,i,dt}); }
+    if(s&&!s.vac) out.push({iso,s,i,dt}); }
   return out;
 }
 function histData(){ const out=[]; for(let i=5;i>=0;i--){ let mm=state.viewM-i, yy=state.viewY; while(mm<0){mm+=12;yy--;} out.push({y:yy,m:mm,total:monthTotals(yy,mm).grand}); } return out; } // the 6 months ending at the month the HUB shows, oldest→shown
@@ -75,7 +75,7 @@ function screenHub(){
   const stack=n?`<div class="hstw in" style="--i:4"><div class="hstack" role="group" aria-label="${tr('Upcoming shifts')}"><div class="hs3d">${ups.map((u,k)=>{ const s=u.s, x={iso:u.iso,y:u.dt.getFullYear(),m:u.dt.getMonth(),d:u.dt.getDate()},
         b=dayBreakdown(x,baseHourly(x.y,x.m),monthTotals(x.y,x.m).cap), when=u.i===0?tr('Today'):u.i===1?tr('Tomorrow'):`${dowShort(u.dt.getDay())} ${dayNum(x.d)} ${monthName(x.m,true)}`;
       return `<button class="hcard" data-p="${k}" data-action="gotoDay:${u.iso}"${k?' tabindex="-1" aria-hidden="true"':''}><span class="hci${npc(s.color)}" style="background:${s.color};color:${onColor(s.color)}">${I[s.icon]}</span>
-        <span class="hct"><b>${when} · ${shiftLabel(s)}</b>${s.vac?'':`<span class="num">${timeRange(s)}<i class="hh"> · ${tr('{h} H',{h:fmtN(paidHours(s))})}</i></span>`}</span>
+        <span class="hct"><b>${when} · ${shiftLabel(s)}</b><span class="num">${timeRange(s)}<i class="hh"> · ${tr('{h} H',{h:fmtN(paidHours(s))})}</i></span></span>
         <span class="hca"><b class="num">≈ ${fmtN(b.total)}</b><span>${cs}</span></span></button>`; }).join('')}</div></div>
     ${n>1?`<button class="srbtn" data-action="stackNext">${tr('Show next shift')}</button><div class="hdots" aria-hidden="true">${ups.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}<b style="--hx:${-(n-1)*8.5}px"></b></div>`:''}</div>`:'';
   const wd=workingDaysInMonth(y,m), tile=(l,v,u)=>`<div class="htile"><div class="tl">${l}</div><div class="tv">${v}${u?`<span class="tu">${u}</span>`:''}</div></div>`;

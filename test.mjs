@@ -2055,16 +2055,16 @@ test('HUB shift stack: a future shift shows its date, name and hours inside the 
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); assert.deepEqual(app.errors, []); await app.close();
   }
 });
-test('HUB shift stack: today says "Today" once with the hours below; paid leave has no hours line; a tap opens that day', async () => {
+test('HUB shift stack: today says "Today" once with the hours below; a future shift shows its date; a tap opens that day (paid leave never makes a card: see "HUB stack skips paid-leave days")', async () => {
   const leave = { id: 'hol', name: 'Paid leave', start: 540, end: 1020, brk: 0, color: '#EC5A99', icon: 'coffee', night: false, vac: true };
-  const cases = [['today shift', { '2026-09-26': 'm' }, '2026-09-26'], ['today leave', { '2026-09-26': 'hol' }, '2026-09-26'], ['future leave', { '2026-09-30': 'hol' }, '2026-09-30']];
+  const cases = [['today shift', { '2026-09-26': 'm', '2026-09-27': 'hol' }, '2026-09-26'], ['future shift', { '2026-09-26': 'hol', '2026-09-30': 'm' }, '2026-09-30']];
   for (const [label, assignments, iso] of cases) {
     const app = await open({ onboarded: true, lang: 'de', assignments, shifts: [{ id: 'm', name: 'Morning', start: 390, end: 930, brk: 60, color: '#F2A63C', icon: 'sun', night: false }, leave] },
       { time: SAT, vp: { width: 320, height: 700 } }); const { page } = app;
     const t = await page.evaluate(() => ({ today: tr('Today'), leave: tr('Paid leave') })), w = await when30(page), r = await upCard(page);
     const count = x => r.text.split(x).length - 1;
     if (label.startsWith('today')) { assert.equal(count(t.today), 1, `${label}: "${t.today}" once: ${r.text}`); assert.ok(r.title.startsWith(t.today + ' · ')); } else assert.ok(r.title.startsWith(w + ' · '), r.title);
-    if (label.endsWith('leave')) { assert.equal(r.sub, null, 'no hours line for leave'); assert.ok(r.title.includes(t.leave)); } else assert.ok(r.sub.startsWith('06:30–15:30'), r.sub);
+    assert.ok(r.sub.startsWith('06:30–15:30'), r.sub); assert.ok(!r.text.includes(t.leave), 'no leave card: ' + r.text);
     const b = await page.evaluate(() => { const r = document.querySelector('.hstack .hcard[data-p="0"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
     await app.tap(b.x, b.y); await page.waitForTimeout(300);
     assert.deepEqual(await page.evaluate(() => [state.tab, state.selISO]), ['calendar', iso], label + ': tap opens that day');
@@ -5951,6 +5951,14 @@ test('FP4 Done keeps the day card shadow', async () => {
   const r = await page.evaluate(() => { document.getAnimations().forEach(a => a.pause()); const c = document.querySelector('.daybar.rep'), cp = getComputedStyle(c).clipPath;
     const nums = [...cp.matchAll(/(-?[\d.]+)px/g)].map(m => +m[1]), xs = nums.filter((_, i) => i % 2 === 0); return { cp: cp.slice(0, 40), min: Math.min(...xs), max: Math.max(...xs), w: c.offsetWidth }; });
   assert.ok(r.cp.startsWith('polygon') && r.min < 0 && r.max > r.w, JSON.stringify(r)); assert.deepEqual(app.errors, []); await app.close();
+});
+test('HUB stack skips paid-leave days: the front card is the next work shift', async () => {
+  const app = await open({ onboarded: true }, { time: new Date('2026-11-10T09:00:00+02:00') }); const { page } = app;
+  const r = await page.evaluate(() => { state.assignments = { '2026-11-10': 'hol', '2026-11-11': 'hol', '2026-11-12': 'm', '2026-11-13': 'hol', '2026-11-14': 'n' }; saveState(); renderScreen();
+    return { iso: [...document.querySelectorAll('.hstack .hcard')].map(c => c.dataset.action), up: upcomingShifts(3).map(u => u.s.id) }; });
+  assert.deepEqual(r.iso, ['gotoDay:2026-11-12', 'gotoDay:2026-11-14'], JSON.stringify(r)); assert.deepEqual(r.up, ['m', 'n']);
+  const only = await page.evaluate(() => { state.assignments = { '2026-11-10': 'hol' }; saveState(); renderScreen(); return document.querySelectorAll('.hstack .hcard').length; });
+  assert.equal(only, 0, 'only leave ahead: no stack'); assert.deepEqual(app.errors, []); await app.close();
 });
 test('FP4 stack easing: transform and opacity share one curve on front, behind and gone cards', async () => {
   const app = await open({ onboarded: true, fill: true }, { time: new Date('2026-11-10T09:00:00+02:00') }); const { page } = app; await page.waitForTimeout(500); // a mid-month weekday: fill only assigns the current month, so near a month's end the stack has fewer than 3 upcoming shifts
