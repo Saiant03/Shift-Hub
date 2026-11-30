@@ -129,3 +129,4 @@ and CLAUDE.md hold the rest.
 - 2026-11-30 — The touch-targets test pins its clock instead of being skipped — user choice; the test keeps covering the day-sheet switch
 - 2026-11-30 — Nothing added from the stage-2 iPhone check in stage 3; when stage 3 is accepted, FIX_PLAN_5 is closed like FIX_PLAN_4 (stays in .claude/docs, marked closed) — user choice
 - 2026-11-30 — FIX_PLAN_5 stage 3 (2.46, b148) accepted and merged into main; FIX_PLAN_5 closed — user-verified in Expo on the iPhone
+- 2026-11-30 — No more full audits of the web/Expo app; fix only what the user sees on the phone, and money or data-loss bugs; the next full audit comes with a big change (the native Swift app) — repeated audit/fix rounds kept finding ever smaller issues (mostly 200 % zoom and docs) that never show in the iPhone app

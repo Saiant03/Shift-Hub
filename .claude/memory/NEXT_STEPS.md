@@ -3,7 +3,7 @@
 _Updated 2026-11-30 — `main` = `Work` = 2.46 / b148, no active plan. Audit: `.claude/docs/AUDIT_2026-11.md`._
 
 ## Next
-- No active plan. Next work waits for the user.
+- No active plan. Full audits are stopped (user, 2026-11-30): fix only what the user sees on the phone, and money or data-loss bugs; the next full audit comes with the native Swift app. Proposed next work (not approved yet): the Swift handoff spec (engine rules, backup format, screens).
 - CLOSED (2026-11-30): `.claude/docs/FIX_PLAN_5.md` — fixes from the full audit (`AUDIT_2026-11.md`, 2.43 / b144) in 3 stages: stage 1 "Data and money" (2.44, b145), stage 2 "UI and accessibility" (2.45, b146–b147), stage 3 "Cleanup and 200 % zoom" (2.46, b148); all three user-verified in Expo and merged into `main`. Not done by user decision: A1, I1, P5, VoiceOver (see DECISIONS 2026-11-29).
 - CLOSED (2026-11-29): `.claude/docs/FIX_PLAN_4.md` — stage 1 (2.41, b139: R3, R10, R11, R14, R15, 215 px truncation, today ring in the Done morph, one stack easing) and stage 2 (2.42, b142: HUB spacing B, fuller titles, year card follows the HUB month, year sheet motion, scroll hint, new black-and-white glass icon "HUB bars"). Stage 1 + correctives b140–b141 USER-VERIFIED in Expo and merged into `main` 2026-11-26 (bbb33ca); stage 2 (2.42, b142) + corrective b143 (conveyor motion on the HUB 6-month chart) USER-VERIFIED in Expo and merged into `main` 2026-11-29. VoiceOver (I8, M13) still deferred.
 - Redesign stages 0–7 (2.13–2.32) are done and user-verified in Expo. Build plan `.claude/docs/REDESIGN_BUILD_PLAN.md` is closed; mockups: https://claude.ai/artifact/TfH1wL3s8buHiNF82bA3nE; `.claude/docs/REDESIGN_MOCKUP_SPEC.md` kept for reference.
