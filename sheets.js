@@ -27,7 +27,7 @@ function sheetDayMeta(){
     <div class="xbox">
       <div class="row"><div class="col" style="gap:3px;flex:1;min-width:0">
         <span class="xlbl">${tr('Extra this day')}</span>
-        <span class="xsub">${s?shiftLabel(s):tr('No shift')}${swe?' ·&nbsp;'+tr('weekend'):''}${ho?' ·&nbsp;'+tr('holiday'):''}</span></div>
+        <span class="xsub">${s?`<bdi>${shiftLabel(s)}</bdi>`:tr('No shift')}${swe?' ·&nbsp;'+tr('weekend'):''}${ho?' ·&nbsp;'+tr('holiday'):''}</span></div>
         <span class="xamt"><span class="num" style="font-size:26px;font-weight:800;letter-spacing:-.5px">${(()=>{ const t='+'+fmtN(extra), n=dotNorm(t); return dotCovers(n)?`<span role="img" aria-label="${esc(t)}">${dotNumSVG(n,2.2,n)}</span>`:esc(t); })()}</span><span class="xcur">${cur()}</span></span></div>
     </div>
     ${otOn?`<h3 class="sec">${tr('Overtime hours')}</h3>
@@ -71,7 +71,7 @@ function sheetShift(){
       <button class="press shsave" data-action="shiftSave"><span class="glass">${tr('Save')}</span></button></div>
     <div class="preview" data-k="pv" style="--j:0;margin-bottom:18px">
       <div class="hd"><div class="ic${npc(col)}" style="background:${col};color:${onColor(col)};box-shadow:var(--tsh)">${I[d.icon]}</div>
-        <div class="col" style="gap:1px;min-width:0"><div id="shprevname">${esc(d.name)||tr('Untitled')}</div>
+        <div class="col" style="gap:1px;min-width:0"><div id="shprevname" dir="auto">${esc(d.name)||tr('Untitled')}</div>
           <div class="num">${d.vac?hmLabel(paid)+' · '+tr('leave'):timeRange(d)}</div></div></div>
       <div class="stats"><div class="statcol"><div class="v">${pvv(hmLabel(dur),hmc(dur),dur,' data-fmt="hm"')}</div><div class="l">${tr('total')}</div></div>
         <div class="statcol"><div class="v">${pvv(d.brk+'m',d.brk+'m',d.brk,' data-suf="m"')}</div><div class="l">${tr('break')}</div></div>
@@ -79,7 +79,7 @@ function sheetShift(){
         <div class="statcol"><div class="v">${(e=>pvv('≈'+fmtN(e),'≈'+fmtN(e),e,' data-pre="≈"'))(shiftEst(d,paid))}</div><div class="l">${cur()}</div></div></div>
     </div>
     <label class="sec" for="shname" data-k="hName" style="display:block;--j:1">${tr('Name')}</label>
-    <input class="tinput" id="shname" autocomplete="off" data-k="name" value="${esc(d.name)}" placeholder="${tr('Shift name')}" spellcheck="false" style="--j:1;margin-bottom:18px">
+    <input class="tinput" id="shname" dir="auto" maxlength="100" autocomplete="off" data-k="name" value="${esc(d.name)}" placeholder="${tr('Shift name')}" spellcheck="false" style="--j:1;margin-bottom:18px">
     ${(!state.shifts.some(s=>s.vac&&s.id!==state.editingId))?`<h3 class="sec" data-k="hType" style="--j:2">${tr('Type')}</h3>
     <div class="card" data-k="type" style="--j:2;padding:14px;margin-bottom:18px"><div class="row"><div class="col" style="flex:1;gap:1px;min-width:0"><span style="font-size:15px" aria-hidden="true">${tr('Paid leave (holiday)')}</span><span class="muted" style="font-size:11.5px">${tr('Counts toward the month, paid as a normal day, no premiums or break')}</span></div>
       <button class="toggle ${d.vac?'on':''}" data-action="shVac" role="switch" aria-checked="${d.vac}" aria-label="${esc(tr('Paid leave (holiday)'))}"><i></i></button></div></div>`:''}

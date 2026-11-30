@@ -75,7 +75,7 @@ function screenHub(){
   const stack=n?`<div class="hstw in" style="--i:4"><div class="hstack" role="group" aria-label="${tr('Upcoming shifts')}"><div class="hs3d">${ups.map((u,k)=>{ const s=u.s, x={iso:u.iso,y:u.dt.getFullYear(),m:u.dt.getMonth(),d:u.dt.getDate()},
         b=dayBreakdown(x,baseHourly(x.y,x.m),monthTotals(x.y,x.m).cap), when=u.i===0?tr('Today'):u.i===1?tr('Tomorrow'):`${dowShort(u.dt.getDay())} ${dayNum(x.d)} ${monthName(x.m,true)}`;
       return `<button class="hcard" data-p="${k}" data-action="gotoDay:${u.iso}"${k?' tabindex="-1" aria-hidden="true"':''}><span class="hci${npc(s.color)}" style="background:${s.color};color:${onColor(s.color)}">${I[s.icon]}</span>
-        <span class="hct"><b>${when} · ${shiftLabel(s)}</b><span class="num">${timeRange(s)}<i class="hh"> · ${tr('{h} H',{h:fmtN(paidHours(s))})}</i></span></span>
+        <span class="hct"><b>${when} · <bdi>${shiftLabel(s)}</bdi></b><span class="num">${timeRange(s)}<i class="hh"> · ${tr('{h} H',{h:fmtN(paidHours(s))})}</i></span></span>
         <span class="hca"><b class="num">≈ ${fmtN(b.total)}</b><span>${cs}</span></span></button>`; }).join('')}</div></div>
     ${n>1?`<button class="srbtn" data-action="stackNext">${tr('Show next shift')}</button><div class="hdots" aria-hidden="true">${ups.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join('')}<b style="--hx:${-(n-1)*8.5}px"></b></div>`:''}</div>`:'';
   const wd=workingDaysInMonth(y,m), tile=(l,v,u)=>`<div class="htile"><div class="tl">${l}</div><div class="tv">${v}${u?`<span class="tu">${u}</span>`:''}</div></div>`;
@@ -90,7 +90,7 @@ function screenHub(){
   // extra earnings that pay out this month, each as its own traceable row
   (S.additions||[]).forEach(a=>{ const amt=additionForMonth(a,y,m); if(amt>0){
     const sub=(a.freq==='annual'||a.freq==='once')?freqLabel(a.freq)+' · '+cap(monthName((a.month||1)-1,true)):freqLabel(a.freq);
-    rows.push([esc(a.name||tr('Bonus')),sub,EXTRA_COLOR,amt,'']); } });
+    rows.push([a.name?`<bdi>${esc(a.name)}</bdi>`:esc(tr('Bonus')),sub,EXTRA_COLOR,amt,'']); } });
   const guide=(act,ico,txt)=>`<button class="card press hguide in" style="--i:5" data-action="${act}"><span class="gi">${ico}</span><span class="gt">${txt}</span><span class="gc">${I.chevron}</span></button>`;
   return `
   <h1 class="srbtn" tabindex="-1">HUB</h1>

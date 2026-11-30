@@ -82,7 +82,7 @@ function sheetBonuses(){
   const rows=list.length?list.map(a=>{
     const sub=(a.freq==='annual'||a.freq==='once')?freqLabel(a.freq)+' · '+cap(monthName((a.month||1)-1,a.freq==='once'?false:true))+(a.freq==='once'?' '+(a.year||''):''):freqLabel(a.freq);
     return `<div class="grow"><button class="col press" data-action="bonusEdit:${a.id}" style="flex:1;gap:1px;min-width:0;align-items:flex-start;text-align:left;background:none">
-      <span style="font-size:17px;font-weight:500;overflow-wrap:anywhere${a.on===false?';opacity:.5':''}">${esc(a.name||tr('Bonus'))}</span>
+      <span dir="auto" style="font-size:17px;font-weight:500;overflow-wrap:anywhere${a.on===false?';opacity:.5':''}">${esc(a.name||tr('Bonus'))}</span>
       <span class="muted" style="font-size:13px;overflow-wrap:anywhere">${sub} · ${fmtN(a.amount)} ${cur()}</span></button>
       <button class="toggle ${a.on!==false?'on':''}" data-action="bonusTog:${a.id}" role="switch" aria-checked="${a.on!==false}" aria-label="${esc(a.name||tr('Bonus'))}"><i></i></button>
       <button class="press" data-action="bonusDel:${a.id}" aria-label="${tr('Delete')}" style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--red);margin-left:6px"><span style="width:15px;height:15px;display:flex">${I.trash}</span></button></div>`;
@@ -94,7 +94,7 @@ function sheetBonuses(){
     ${stSec('l',0,tr('Your extra earnings'),`<div class="grp">${rows}</div>`)}
     ${stSec('a',1,editing?tr('Edit bonus'):tr('Add a bonus'),`<div class="grp">
       <div class="grow"><label for="bonusname" class="slbl">${tr('Name')}</label>
-        <input class="tinput" id="bonusname" autocomplete="off" value="${esc(D.name)}" placeholder="${tr('e.g. 13th salary')}" spellcheck="false" style="width:160px;min-width:0"></div>
+        <input class="tinput" id="bonusname" dir="auto" maxlength="100" autocomplete="off" value="${esc(D.name)}" placeholder="${tr('e.g. 13th salary')}" spellcheck="false" style="width:160px;min-width:0"></div>
       <div class="grow"><label for="bonusamt" class="slbl">${tr('Amount')}</label>
         <input class="tinput" id="bonusamt" type="number" inputmode="numeric" value="${D.amount}" placeholder="0" style="width:120px;min-width:0;text-align:right"><span class="muted">${cur()}</span></div></div>`)}
     ${stSec('f',2,tr('Frequency'),`<div class="gpgrid" role="radiogroup" aria-label="${esc(tr('Frequency'))}">${freqBtns}</div>
@@ -113,7 +113,7 @@ function sheetRegion(page){
   const R=state.region, cd=state.chDraft||{m:1,d:1,name:''}, lg=state.lang||'en', ws=Math.max(0,WEEKSTARTS.findIndex(w=>w[0]===R.weekStart));
   const langList=LANGS.map(l=>stOpt('lang:'+l[0],lg===l[0],`<span class="slbl">${l[1]}</span>`)).join('');
   const coList=countryOrder().map(c=>`<button class="optrow${R.country===c?' on':''}" role="radio" aria-checked="${R.country===c}" data-action="country:${c}"${coHit(c,state.coQ)?'':' hidden'}><span class="cc">${c}</span><span class="slbl">${countryName(c)}</span><span class="muted" style="font-size:13px">${COUNTRIES[c].cur}</span>${R.country===c?`<span class="check">${I.check}</span>`:''}</button>`).join('');
-  const chList=(R.customHolidays||[]).length?(R.customHolidays.map((h,i)=>`<div class="grow"><span class="slbl">${esc(h.name||'—')}</span><span class="muted" style="margin-right:6px">${dayNum(h.d)} ${monthName((h.m||1)-1,false)}</span><button class="press" data-action="chDel:${i}" aria-label="${tr('Remove')}" style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;color:var(--red)"><span style="width:15px;height:15px;display:flex">${I.xmark}</span></button></div>`).join('')):`<div class="grow"><span class="muted">${tr('No custom holidays yet')}</span></div>`;
+  const chList=(R.customHolidays||[]).length?(R.customHolidays.map((h,i)=>`<div class="grow"><span class="slbl" dir="auto">${esc(h.name||'—')}</span><span class="muted" style="margin-right:6px">${dayNum(h.d)} ${monthName((h.m||1)-1,false)}</span><button class="press" data-action="chDel:${i}" aria-label="${tr('Remove')}" style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;color:var(--red)"><span style="width:15px;height:15px;display:flex">${I.xmark}</span></button></div>`).join('')):`<div class="grow"><span class="muted">${tr('No custom holidays yet')}</span></div>`;
   const curList=CURRENCIES.map(c=>stOpt('curr:'+c[0],R.currency===c[0],`<span style="width:46px;font-weight:700;font-size:15px">${c[0]}</span><span class="slbl sm muted">${c[1]}</span>`)).join('');
   const nfList=NUMFMTS.map(f=>stOpt('nfmt:'+f[0],(R.locale||'auto')===f[0],`<span class="slbl">${f[0]==='auto'?tr('Device default'):f[1]}</span>`)).join('');
   const wsSeg=`<div class="seg" role="radiogroup" aria-label="${esc(tr('Week starts on'))}"><span class="glass seg-th" aria-hidden="true" style="transform:translateX(${ws*100}%)"></span>${WEEKSTARTS.map(w=>`<button class="press${R.weekStart===w[0]?' on':''}" role="radio" aria-checked="${R.weekStart===w[0]}" data-action="wstart:${w[0]}">${tr(w[1])}</button>`).join('')}</div>`;
@@ -127,7 +127,7 @@ function sheetRegion(page){
     stWeek:`<h3 class="sec">${tr('Week starts on')}</h3>${wsSeg}<h3 class="sec" style="margin-top:22px">${tr('Weekend days')}</h3><div class="gprow">${wDays}</div>`,
     stHol:`<div class="grp" style="margin-bottom:10px">${chList}</div>
       <div class="grp"><div class="grow" style="gap:8px;flex-wrap:wrap">
-      <input class="tinput" id="chname" autocomplete="off" value="${esc(cd.name)}" placeholder="${tr('Holiday name')}" spellcheck="false" aria-label="${tr('Holiday name')}" style="flex:1 1 100%">
+      <input class="tinput" id="chname" dir="auto" maxlength="100" autocomplete="off" value="${esc(cd.name)}" placeholder="${tr('Holiday name')}" spellcheck="false" aria-label="${tr('Holiday name')}" style="flex:1 1 100%">
       <div class="stepper"><button data-action="chMm" aria-label="${tr('Previous month')}">${I.minus}</button><span class="sv" style="min-width:44px"><b>${monthName((cd.m||1)-1,false)}</b></span><button data-action="chMp" aria-label="${tr('Next month')}">${I.plus}</button></div>
       <div class="stepper"><button data-action="chDm" aria-label="${tr('Previous day')}">${I.minus}</button><span class="sv"><b>${cd.d}</b></span><button data-action="chDp" aria-label="${tr('Next day')}">${I.plus}</button></div>
       <button class="bigbtn press" data-action="chAdd" style="margin:0 0 0 auto;width:auto;padding:0 22px">${tr('Add')}</button>

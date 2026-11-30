@@ -2320,7 +2320,7 @@ test('switches: Salary premiums, reminders, bonuses, holiday day and shift edito
 test('day sheet (de, 320 px): the "·" separator never ends a line in the extra-pay subtitle (leave and night shift on a weekend holiday)', async () => {
   for (const sh of ['hol', 'n']) {
     const app = await open({ onboarded: true, lang: 'de', assignments: { '2026-12-26': sh } }, { vp: { width: 320, height: 640 } }); const { page } = app;
-    const r = await page.evaluate(() => { state.selISO = '2026-12-26'; openDayMeta(); const el = document.querySelector('#sheet .xbox .xsub'), n = el.firstChild, out = [];
+    const r = await page.evaluate(() => { state.selISO = '2026-12-26'; openDayMeta(); const el = document.querySelector('#sheet .xbox .xsub'), n = [...el.childNodes].find(c => c.nodeType === 3 && c.data.includes('·')), out = []; // the shift name sits in its own <bdi> before the separators
       for (let i = n.data.indexOf('·'); i >= 0; i = n.data.indexOf('·', i + 1)) { const rg = document.createRange(); rg.setStart(n, i); rg.setEnd(n, i + 1); const a = rg.getBoundingClientRect();
         rg.setStart(n, i + 2); rg.setEnd(n, i + 3); out.push(Math.abs(rg.getBoundingClientRect().top - a.top) < 2); }
       return { text: el.textContent, sameLine: out }; });
@@ -2793,7 +2793,8 @@ const collectHits = (page, sel) => page.evaluate(sel => [...document.querySelect
   .map(el => { el.scrollIntoView({ block: 'center' }); return { action: el.getAttribute('data-action') || el.className, ...window.hitBox(el), stolen: window.stolen(el) }; }), sel);
 
 test("touch targets: header links, steppers, switches, month arrows, gear, add are ≥ 44×44 and never steal a neighbour's area", async () => {
-  const app = await open(undefined, { vp: { width: 320, height: 700 } }); const { page } = app;
+  const at = '2026-03-11T10:00:00+02:00'; // a plain working day: on a public holiday the day-sheet holiday switch is automatic and not tappable
+  const app = await open({ onboarded: true, assignments: fixedMonth(at) }, { vp: { width: 320, height: 700 }, time: at }); const { page } = app;
   await injectMeasurers(page);
   let all = [];
   all.push(...await collectHits(page, '[data-action="openSettings"]'));
@@ -6051,7 +6052,7 @@ test('FP4 S2 year follows HUB month', async () => {
   assert.deepEqual(await page.evaluate(() => [state.sheet, state.yearY]), ['year', 2027]); assert.deepEqual(app.errors, []); await app.close();
 });
 
-const SHOTS = '/tmp/claude-0/-home-user-Shift-Hub/769cee25-3169-5131-9bdb-b7cb28658525/scratchpad/b/';
+const SHOTS = join(tmpdir(), 'shifthub-shots') + '/'; mkdirSync(SHOTS, { recursive: true });
 /* FP4 S2 items 4-5: year sheet motion, scroll hint, icons */
 const y4Open = async (rm, seed) => { const app = await open(seed || { onboarded: true, fill: true, salary: { net: 4000 } }, { rm }); const { page } = app;
   await page.evaluate(() => { state.assignments = {}; for (const y of [2025, 2026, 2027]) for (let m = 0; m < 12; m++) for (let d = 1; d < 3 + ((y + m * 3) % 18); d++) state.assignments[isoOf(y, m, d)] = 'm'; state.hubDirty = true; saveState(); renderScreen(); });
@@ -6320,6 +6321,121 @@ test('FP5 S2 glass: no glass control has a dark bottom inner line, light or dark
     for (const [k, v] of Object.entries(got)) { assert.ok(v.includes('inset'), `${appearance} ${k}: has a glass inner shadow: ${v}`); assert.deepEqual(bottomInner(v), [], `${appearance} ${k}: bottom inner line in ${v}`); }
     assert.deepEqual(app.errors, []); await app.close();
   }
+});
+
+/* ===== FP5 stage 3: cleanup and 200 % zoom (2.46) ===== */
+const SRC = f => readFileSync(new URL('./' + f, import.meta.url), 'utf8');
+const APP_JS = ['index.html', 'i18n.js', 'countries.js', 'holidays.js', 'engine.js', 'hub.js', 'calendar.js', 'settings.js', 'sheets.js', 'dots.js'];
+test('FP5 S3 T2: test screenshots go to the system temp directory, not a session scratchpad', async () => {
+  assert.ok(SHOTS.startsWith(tmpdir()) && !/claude-0|scratchpad/.test(SHOTS), SHOTS);
+});
+test('FP5 S3 T7: the four unused CSS custom properties are gone', async () => {
+  for (const f of APP_JS) for (const v of ['--r-tile', '--hole', '--sh-sm', '--glass-blur']) assert.ok(!SRC(f).includes(v), f + ' still has ' + v);
+});
+test('FP5 S3 P15: i18n.js has no empty translation blocks', async () => {
+  assert.ok(!/Object\.assign\(TR\.\w+,\{\}\)/.test(SRC('i18n.js')));
+});
+// 2026-11-30 is a Romanian public holiday (and a Monday): the day card shows the holiday badge with its hidden full label
+const FP5S3_NOV = (() => { const a = {}; for (let d = 1; d <= 30; d++) { const w = new Date(2026, 10, d).getDay(); if (w && w < 6) a[`2026-11-${String(d).padStart(2, '0')}`] = d % 3 ? 'm' : 'n'; } a['2026-11-30'] = 'n'; return a; })();
+const FP5S3_SEED = extra => ({ onboarded: true, assignments: FP5S3_NOV, salary: { net: 4000, overtime: { on: true, pct: 75 }, night: { on: true, pct: 25 }, weekend: { on: true, pct: 10 }, holiday: { on: true, pct: 100 }, additions: [] },
+  region: { country: 'RO', currency: 'RON', locale: 'auto', nf: 1, weekendDays: [0, 6], weekStart: 1, stdHours: 8, customHolidays: [] }, lastBackupAt: Date.now(), ...extra });
+const FP5S3_NOW = '2026-11-30T10:00:00+02:00';
+test('FP5 S3 item 6: at 215 px the holiday day card does not widen the Calendar screen', async () => {
+  const app = await open(FP5S3_SEED(), { vp: { width: 215, height: 466 }, time: FP5S3_NOW }); const { page } = app;
+  await page.evaluate(() => switchTab('calendar')); await page.waitForTimeout(700);
+  const r = await page.evaluate(() => { const b = document.querySelector('button.daybar'), sc = document.getElementById('screen'), root = document.documentElement;
+    return { card: [b.scrollWidth, b.clientWidth], screen: [sc.scrollWidth, sc.clientWidth], root: [root.scrollWidth, root.clientWidth], bfull: !!b.querySelector('.bfull') }; });
+  assert.ok(r.bfull, 'the holiday badge is shown'); assert.ok(r.card[0] <= r.card[1] + 1 && r.screen[0] <= r.screen[1] + 1 && r.root[0] <= r.root[1] + 1, JSON.stringify(r));
+  assert.deepEqual(app.errors, []); await app.close();
+});
+
+const FP5S3_DE = FP5S3_SEED({ lang: 'de' });
+// visible label / title text elements narrower than 60 px that hold a word longer than 3 letters (a one-letter column)
+const narrowLabels = page => page.evaluate(() => [...document.querySelectorAll('#sheet .slbl, #sheet label, #sheet .sheethdr .t')].filter(e => e.getClientRects().length && /\p{L}{4}/u.test(e.textContent) && e.getBoundingClientRect().width < 60)
+  .map(e => e.textContent.trim().slice(0, 20) + ' ' + Math.round(e.getBoundingClientRect().width)));
+test('FP5 S3 B1: at 215 px (de) Settings labels and the shift editor title never shrink to a letter column', async () => {
+  const app = await open(FP5S3_DE, { vp: { width: 215, height: 800 }, time: FP5S3_NOW }); const { page } = app; const bad = [];
+  const sheetOver = () => page.evaluate(() => { const s = document.getElementById('sheet'); return s.scrollWidth - s.clientWidth; });
+  for (const [name, fn] of [['stNet', () => { state.sheet = 'stNet'; renderSheet(); }], ['stPrem', () => { state.sheet = 'stPrem'; renderSheet(); }], ['shift', () => openShift('m')],
+    ['bonus', () => { state.bonusEditId = null; state.bonusDraft = { name: 'Bonus', amount: 1000, freq: 'once', month: 12, year: 2026 }; state.sheet = 'bonuses'; renderSheet(); }]]) {
+    await page.evaluate(() => closeSheet()); await page.waitForTimeout(450); await page.evaluate(fn); await page.waitForTimeout(800);
+    bad.push(...(await narrowLabels(page)).map(t => name + ': ' + t)); if (await sheetOver() > 1) bad.push(name + ' scrolls sideways');
+  }
+  assert.deepEqual(bad, []);
+  await page.setViewportSize({ width: 320, height: 800 }); await page.evaluate(() => closeSheet()); await page.waitForTimeout(450);
+  await page.evaluate(() => { state.sheet = 'stNet'; renderSheet(); }); await page.waitForTimeout(800); // at 320 the label and its input still share one line
+  const same = await page.evaluate(() => { const l = document.querySelector('#sheet .grow .slbl').getBoundingClientRect(), i = document.getElementById('netinput').getBoundingClientRect(); return Math.abs((l.top + l.bottom) / 2 - (i.top + i.bottom) / 2) < 14; });
+  assert.ok(same, 'stNet row at 320'); assert.deepEqual(app.errors, []); await app.close();
+});
+
+test('FP5 S3 B2: at 215 px (de) the onboarding country list keeps about three rows, a row can be picked and Continue is reachable; later steps scroll', async () => {
+  const app = await open(null, { vp: { width: 215, height: 466 } }); const { page } = app;
+  await page.evaluate(() => { state.lang = 'de'; state.onbStep = ONB_COUNTRY_STEP; state.onbCountry = ''; state.onbDir = ''; renderOnboard(); }); await page.waitForTimeout(900);
+  const h = await page.evaluate(() => document.querySelector('#onboard .obl').getBoundingClientRect().height); assert.ok(h >= 120, 'country list height ' + h);
+  await page.evaluate(() => { document.querySelector('#onboard .obp').scrollTop = 9999; }); await onbPick(app, 'DE'); assert.equal(await page.evaluate(() => state.onbCountry), 'DE'); await onbNextTap(app); assert.equal(await page.evaluate(() => state.onbStep), 2);
+  for (let n = 2; n <= 6; n++) { await page.evaluate(n => { state.onbStep = n; state.onbDir = ''; renderOnboard(); }, n); await page.waitForTimeout(600);
+    const r = await page.evaluate(() => { const p = document.querySelector('#onboard .obp:not(.out)'); return [getComputedStyle(p).overflowY, p.scrollHeight - p.clientHeight]; });
+    assert.ok(r[1] <= 0 || ['auto', 'scroll'].includes(r[0]), 'step ' + n + ' ' + r); }
+  assert.deepEqual(app.errors, []); await app.close();
+});
+
+const FP5S3_BIG = { salary: { net: 999999999, overtime: { on: true, pct: 75 }, night: { on: true, pct: 25 }, weekend: { on: true, pct: 10 }, holiday: { on: true, pct: 100 }, additions: [] } };
+test('FP5 S3 B3: at 215 px the HUB next-shift amount sits under the title and the time, nothing clipped; at 390 it stays beside', async () => {
+  const probe = page => page.evaluate(() => { const c = document.querySelector('.hcard[data-p="0"]'), t = c.querySelector('.hct'), b = t.querySelector('b'), tm = t.querySelector('.num'), a = c.querySelector('.hca'), cr = c.getBoundingClientRect(), ar = a.getBoundingClientRect(), tr_ = t.getBoundingClientRect();
+    return { aTop: ar.top, tBottom: tr_.bottom, aLeft: ar.left, tRight: tr_.right, bClip: [b.scrollWidth - b.clientWidth, b.scrollHeight - b.clientHeight], tmClip: tm.scrollWidth - tm.clientWidth, inside: cr.top <= tr_.top && ar.bottom <= cr.bottom && ar.right <= cr.right, stack: document.querySelector('.hstack').getBoundingClientRect().height, card: cr.height }; });
+  let app = await open(FP5S3_SEED(FP5S3_BIG), { vp: { width: 215, height: 466 }, time: FP5S3_NOW }); await app.page.waitForTimeout(900);
+  let r = await probe(app.page); assert.ok(r.aTop >= r.tBottom - 1, 'amount under the title ' + JSON.stringify(r)); assert.ok(r.bClip[0] <= 1 && r.bClip[1] <= 1 && r.tmClip <= 1, 'clipped ' + JSON.stringify(r)); assert.ok(r.inside && r.stack >= r.card, JSON.stringify(r));
+  assert.deepEqual(app.errors, []); await app.close();
+  app = await open(FP5S3_SEED(FP5S3_BIG), { vp: { width: 390, height: 844 }, time: FP5S3_NOW }); await app.page.waitForTimeout(900);
+  r = await probe(app.page); assert.ok(r.aLeft >= r.tRight - 1 && r.card === 60, 'amount beside the title at 390 ' + JSON.stringify(r)); assert.deepEqual(app.errors, []); await app.close();
+});
+
+test('FP5 S3 B4: at 215 px (de) the shift time range never overlaps the paid-hours column; at 390 unchanged', async () => {
+  const rows = page => page.evaluate(() => [...document.querySelectorAll('#shiftlist .front')].map(f => { const rg = document.createRange(); rg.selectNodeContents(f.querySelector('.shsub')); const t = rg.getBoundingClientRect(), h = f.querySelector('.shr').getBoundingClientRect(), n = f.querySelector('.shn').getBoundingClientRect(), fr = f.getBoundingClientRect();
+    return { name: f.querySelector('.shn').textContent.trim().slice(0, 12), clear: t.right <= h.left + 0.5 || t.bottom <= h.top + 0.5, under: t.top >= n.bottom - 1, inside: t.right <= fr.right + 0.5 && h.right <= fr.right + 0.5 }; }));
+  const seed = FP5S3_SEED({ lang: 'de', shifts: [{ id: 'm', name: 'Frühschicht', start: 390, end: 930, brk: 60, color: '#F2A63C', icon: 'sun', night: false }, { id: 'n', name: 'Nachtschicht', start: 1350, end: 450, brk: 60, color: '#6366F1', icon: 'moon', night: true },
+    { id: 'hol', name: 'Urlaub', start: 540, end: 1020, brk: 0, color: '#EC5A99', icon: 'coffee', night: false, vac: true }] });
+  for (const w of [215, 390]) {
+    const app = await open(seed, { vp: { width: w, height: w < 300 ? 466 : 844 }, time: FP5S3_NOW }); await app.page.evaluate(() => switchTab('shifts')); await app.page.waitForTimeout(900);
+    const r = await rows(app.page); assert.equal(r.length, 3); for (const x of r) assert.ok(x.clear && x.under && x.inside, w + ' ' + JSON.stringify(x)); assert.deepEqual(app.errors, []); await app.close();
+  }
+});
+
+test('FP5 S3 B5: at 215 px (de) the Calendar repeat-week chips fit inside their card', async () => {
+  const app = await open(FP5S3_DE, { vp: { width: 215, height: 466 }, time: FP5S3_NOW }); const { page } = app;
+  await page.evaluate(() => { switchTab('calendar'); state.editMode = true; renderScreen(); }); await page.waitForTimeout(900);
+  const r = await page.evaluate(() => { const box = document.querySelector('.repbtns').getBoundingClientRect(); return [...document.querySelectorAll('.repbtn')].map(b => ({ txt: b.textContent, clip: b.scrollWidth - b.clientWidth, over: b.getBoundingClientRect().right - box.right })); });
+  assert.equal(r.length, 3); for (const c of r) assert.ok(c.clip <= 1 && c.over <= 0.5, JSON.stringify(r)); assert.deepEqual(app.errors, []); await app.close();
+});
+
+test('FP5 S3 B6: at 215 px a 9-digit amount stays on one line inside its Month sheet tile', async () => {
+  const a = {}; for (let m = 0; m < 12; m++) for (let d = 1; d <= 20; d++) a[`2026-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`] = 'm';
+  const app = await open(FP5S3_SEED({ ...FP5S3_BIG, assignments: a }), { vp: { width: 215, height: 466 }, time: FP5S3_NOW }); const { page } = app;
+  await page.evaluate(() => { state.monthY = 2026; state.sheet = 'month'; renderSheet(); }); await page.waitForTimeout(900);
+  const r = await page.evaluate(() => [...document.querySelectorAll('.mcell')].map(c => { const m = c.querySelector('.ma'); if (!m) return null; const cr = c.getBoundingClientRect(), mr = m.getBoundingClientRect(), lh = parseFloat(getComputedStyle(m).lineHeight) || parseFloat(getComputedStyle(m).fontSize) * 1.25;
+    return { txt: m.textContent, lines: Math.round(mr.height / lh * 10) / 10, over: mr.right - cr.right, fs: parseFloat(getComputedStyle(m).fontSize), clip: m.scrollWidth - m.clientWidth }; }).filter(Boolean));
+  assert.equal(r.length, 12); for (const x of r) assert.ok(x.lines <= 1.5 && x.over <= 0.5 && x.clip <= 1 && x.fs >= 10, JSON.stringify(x)); assert.deepEqual(app.errors, []); await app.close();
+});
+
+const AR_S = 'وردية الصباح الطويلة جدا', AR_B = 'مكافأة نهاية السنة الطويلة', AR_H = 'عطلة الشركة السنوية';
+const FP5S3_AR = () => FP5S3_SEED({ assignments: { ...FP5S3_NOV, '2026-11-30': 'm', '2026-12-01': 'm' }, shifts: [{ id: 'm', name: AR_S, start: 390, end: 930, brk: 60, color: '#F2A63C', icon: 'sun', night: false }, { id: 'n', name: 'Night', start: 1350, end: 450, brk: 60, color: '#6366F1', icon: 'moon', night: true }],
+  salary: { ...FP5S3_SEED().salary, additions: [{ id: 'b1', name: AR_B, amount: 500, freq: 'monthly', month: 12, year: 2026, on: true }] }, region: { ...FP5S3_SEED().region, customHolidays: [{ m: 3, d: 3, name: AR_H }] } });
+// every visible text node holding the needle sits inside an element with dir="auto" or inside a <bdi>
+const rtlSites = (page, root, needle) => page.evaluate(([root, needle]) => { const out = [], w = document.createTreeWalker(document.querySelector(root), NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) if (n.textContent.includes(needle) && n.parentElement.getClientRects().length) out.push({ tag: n.parentElement.tagName + '.' + n.parentElement.className, ok: !!n.parentElement.closest('[dir="auto"],bdi') }); return out; }, [root, needle]);
+test('FP5 S3 B7/B8: user names carry dir="auto" (inputs, bdi or dir on the name element), the inputs stop at 100 characters, RTL names truncate at the end', async () => {
+  const app = await open(FP5S3_AR(), { vp: { width: 390, height: 844 }, time: FP5S3_NOW }); const { page } = app; const w = ms => page.waitForTimeout(ms);
+  const sites = [['shifts tab', () => switchTab('shifts'), '#screen', AR_S], ['calendar tab', () => switchTab('calendar'), '#screen', AR_S], ['hub tab', () => switchTab('hub'), '#screen', AR_S], ['hub pay row', () => switchTab('hub'), '#screen', AR_B],
+    ['quick day', () => openQuickDay('2026-11-30'), '#sheet', AR_S], ['day meta', () => { switchTab('calendar'); selectDay('2026-11-30'); setTimeout(openDayMeta, 50); }, '#sheet', AR_S],
+    ['shift editor', () => openShift('m'), '#sheet', AR_S], ['bonus list', () => { state.sheet = 'bonuses'; renderSheet(); }, '#sheet', AR_B], ['holiday list', () => { state.sheet = 'stHol'; renderSheet(); }, '#sheet', AR_H]];
+  for (const [name, fn, root, needle] of sites) { await page.evaluate(() => closeSheet()); await w(450); await page.evaluate(fn); await w(900);
+    const r = await rtlSites(page, root, needle); assert.ok(r.length >= 1, name + ': name shown'); assert.ok(r.every(x => x.ok), name + ' ' + JSON.stringify(r)); }
+  for (const [name, fn, id] of [['shift editor', () => openShift('m'), 'shname'], ['bonus edit', () => { state.sheet = 'bonuses'; renderSheet(); }, 'bonusname'], ['holiday', () => { state.sheet = 'stHol'; renderSheet(); }, 'chname']]) {
+    await page.evaluate(() => closeSheet()); await w(450); await page.evaluate(fn); await w(900);
+    assert.deepEqual(await page.evaluate(id => { const e = document.getElementById(id); return [e.getAttribute('dir'), e.maxLength]; }, id), ['auto', 100], id); }
+  await page.evaluate(() => closeSheet()); await w(450); await page.evaluate(() => switchTab('shifts')); await w(900);
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#shiftlist .shn')).direction), 'rtl', 'the truncating name element runs right-to-left');
+  assert.deepEqual(app.errors, []); await app.close();
 });
 
 let failed = 0;

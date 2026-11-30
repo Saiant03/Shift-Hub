@@ -73,12 +73,6 @@ Object.assign(TR.de,{"Add your shifts in the Calendar to see your estimated pay.
 Object.assign(TR.fr,{"Add your shifts in the Calendar to see your estimated pay.":"Ajoute tes postes dans le Calendrier pour voir ta paie estimée.","Delete all data":"Supprimer toutes les données","This permanently erases all your shifts, settings and pay data on this device. This cannot be undone.":"Cela efface définitivement tous vos postes, réglages et données de paie sur cet appareil. Action irréversible.","Delete":"Supprimer"});
 Object.assign(TR.it,{"Add your shifts in the Calendar to see your estimated pay.":"Aggiungi i tuoi turni nel Calendario per vedere la retribuzione stimata.","Delete all data":"Elimina tutti i dati","This permanently erases all your shifts, settings and pay data on this device. This cannot be undone.":"Questo elimina definitivamente tutti i turni, le impostazioni e i dati di paga su questo dispositivo. Non è reversibile.","Delete":"Elimina"});
 Object.assign(TR.pt,{"Add your shifts in the Calendar to see your estimated pay.":"Adiciona os teus turnos no Calendário para veres o salário estimado.","Delete all data":"Apagar todos os dados","This permanently erases all your shifts, settings and pay data on this device. This cannot be undone.":"Isto apaga permanentemente todos os turnos, definições e dados de pagamento neste dispositivo. Não pode ser desfeito.","Delete":"Apagar"});
-Object.assign(TR.ro,{});
-Object.assign(TR.es,{});
-Object.assign(TR.de,{});
-Object.assign(TR.fr,{});
-Object.assign(TR.it,{});
-Object.assign(TR.pt,{});
 /* Capitalized hour unit (H) — German keeps its own "Std." abbreviation */
 Object.assign(TR.ro,{"{h} H paid":"{h} H plătite","{h} H":"{h} H","{h} night H":"{h} H noapte","Paid hours":"Ore plătite","Hours paid per leave day":"Ore plătite pe zi de concediu"});
 Object.assign(TR.es,{"{h} H paid":"{h} H pagadas","{h} H":"{h} H","{h} night H":"{h} H noche","Paid hours":"Horas pagadas","Hours paid per leave day":"Horas pagadas por día de baja"});

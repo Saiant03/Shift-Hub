@@ -268,7 +268,7 @@ body.vfix .device{height:var(--vfh)!important}body.vfix #tabbar{position:absolut
   body{ background:var(--page-bg)!important; }
 
   /* Rounded, friendly type + radius tokens */
-  .phone{ font-family:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; letter-spacing:-.01em; --r-card:24px; --r-tile:15px; --r-pill:999px; }
+  .phone{ font-family:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; letter-spacing:-.01em; --r-card:24px; --r-pill:999px; }
 
   /* --- LIGHT tokens --- */
   .phone{
@@ -276,11 +276,11 @@ body.vfix .device{height:var(--vfh)!important}body.vfix #tabbar{position:absolut
     --text:#0A0A0A; --text2:#5C5C5C; --text3:#6B6B6B; /* ≥4.5:1 on the page, cards and fills; text3 stays a step lighter than text2 */
     --card:#FFFFFF; --card2:#FFFFFF; --card-border:rgba(0,0,0,.05);
     --divider:#E4E4E0; --fill:#EDEDEA; --fill2:#E4E4E0; --edge:#8A8A8A; /* hairline of controls (off switch, segmented track, text fields): ≥ 3:1 on the surfaces they sit on */
-    --isl-gt:rgba(250,250,248,.9); --isl-fg:#0A0A0A; --isl-dim:rgba(10,10,10,.62); --isl-pill:rgba(0,0,0,.07); --hole:#EDEDEA; --surface:#FFFFFF;
+    --isl-gt:rgba(250,250,248,.9); --isl-fg:#0A0A0A; --isl-dim:rgba(10,10,10,.62); --isl-pill:rgba(0,0,0,.07); --surface:#FFFFFF;
     --accent:#0A0A0A; --accent-strong:#0A0A0A; --accent-soft:rgba(10,10,10,.07); --ring:#0A0A0A;
     --accent-ink:#0A0A0A; /* neutral accent (no accent colour chosen yet): text-coloured */
-    --on-accent:#FFFFFF; --on-red:#FFFFFF; --gold:#C8912F; --red:#C02E34; --glass-blur:0px;
-    --sh:0 1px 1px rgba(0,0,0,.04), 0 4px 10px -2px rgba(0,0,0,.06), 0 18px 36px -12px rgba(0,0,0,.14); --sh-sm:0 1px 1px rgba(0,0,0,.04), 0 4px 10px -2px rgba(0,0,0,.06); --g0:#0A0A0A; --g1:#6B6B6B; --g2:#A3A3A3; --g3:#C4C4C0; --g-bar:#BDBDBA; --hero:linear-gradient(180deg,#1C1C1C 0%,#050505 100%); --pv-bg:var(--bg); --pv-fg:var(--text); --pv-2:var(--text2); --pv-line:var(--divider);
+    --on-accent:#FFFFFF; --on-red:#FFFFFF; --gold:#C8912F; --red:#C02E34;
+    --sh:0 1px 1px rgba(0,0,0,.04), 0 4px 10px -2px rgba(0,0,0,.06), 0 18px 36px -12px rgba(0,0,0,.14); --g0:#0A0A0A; --g1:#6B6B6B; --g2:#A3A3A3; --g3:#C4C4C0; --g-bar:#BDBDBA; --hero:linear-gradient(180deg,#1C1C1C 0%,#050505 100%); --pv-bg:var(--bg); --pv-fg:var(--text); --pv-2:var(--text2); --pv-line:var(--divider);
     --tile:linear-gradient(145deg,#2C2C2C,#0A0A0A); --on-tile:#FFFFFF; /* Settings row icon tiles */
     --fill-we:#DEDED9; --gsheen:linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.05)); --gin:inset 0 1px 0 rgba(255,255,255,.45),inset 1px 0 0 rgba(255,255,255,.12); --gspot:1; --grim:1; --gtc:rgba(255,255,255,.55); --gtc-on:rgba(255,255,255,.95); --gshc:0 4px 10px -4px rgba(0,0,0,.22), 0 1px 3px rgba(0,0,0,.08); --gshr:0 4px 10px -8px rgba(0,0,0,.22), 0 1px 3px -4px rgba(0,0,0,.08); --tsh:0 1px 1px rgba(0,0,0,.10), 0 6px 10px -6px rgba(0,0,0,.45); --tin:inset 0 1px 0 rgba(255,255,255,.7); --lift:0 2px 2px rgba(0,0,0,.06), 0 14px 26px -4px rgba(0,0,0,.20), 0 36px 60px -14px rgba(0,0,0,.32); /* Calendar: weekend track, glass tints + shadow, shift-tile shadow, track highlight */
     background:var(--bg); color:var(--text);
@@ -291,10 +291,10 @@ body.vfix .device{height:var(--vfh)!important}body.vfix #tabbar{position:absolut
     --text:#FFFFFF; --text2:#A1A1A1; --text3:#8A8A8A;
     --card:#141414; --card2:#1A1A1A; --card-border:#1F1F1F;
     --divider:#262626; --fill:#1F1F1F; --fill2:#262626; --edge:#6B6B6B;
-    --isl-gt:rgba(28,28,30,.9); --isl-fg:#FFFFFF; --isl-dim:rgba(255,255,255,.72); --isl-pill:rgba(255,255,255,.14); --hole:#0A0A0A; --surface:#141414;
+    --isl-gt:rgba(28,28,30,.9); --isl-fg:#FFFFFF; --isl-dim:rgba(255,255,255,.72); --isl-pill:rgba(255,255,255,.14); --surface:#141414;
     --accent:#FFFFFF; --accent-strong:#FFFFFF; --accent-soft:rgba(255,255,255,.12); --ring:#FFFFFF; --accent-ink:#FFFFFF;
     --on-accent:#0A0A0A; --on-red:#2A1206; --gold:#E0B45A; --red:#FF6B6B;
-    --sh:inset 0 1px 0 rgba(255,255,255,.06); --sh-sm:inset 0 1px 0 rgba(255,255,255,.06); --g0:#FFFFFF; --g1:#8A8A8A; --g2:#5A5A5A; --g3:#3A3A3A; --g-bar:#3A3A3A; --hero:linear-gradient(180deg,#1E1E1E 0%,#0E0E0E 100%); --pv-bg:var(--hero); --pv-fg:#fff; --pv-2:rgba(255,255,255,.62); --pv-line:rgba(255,255,255,.12);
+    --sh:inset 0 1px 0 rgba(255,255,255,.06); --g0:#FFFFFF; --g1:#8A8A8A; --g2:#5A5A5A; --g3:#3A3A3A; --g-bar:#3A3A3A; --hero:linear-gradient(180deg,#1E1E1E 0%,#0E0E0E 100%); --pv-bg:var(--hero); --pv-fg:#fff; --pv-2:rgba(255,255,255,.62); --pv-line:rgba(255,255,255,.12);
     --tile:linear-gradient(145deg,#FFFFFF,#D4D4D4); --on-tile:#000000;
     --fill-we:#2C2C2C; --gsheen:none; --gin:inset 0 1px 0 rgba(255,255,255,.07); --gspot:0; --grim:.18; --gtc:#1C1C1C; --gtc-on:#2E2E2E; /* dark calendar glass: a flat solid surface with a hairline, like the clean light look (no sheen, no specular spot) */ --gshc:0 4px 10px -4px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.3); --gshr:0 4px 10px -8px rgba(0,0,0,.5), 0 1px 3px -4px rgba(0,0,0,.3); --tsh:0 6px 10px -6px rgba(0,0,0,.8); --tin:inset 0 1px 0 rgba(255,255,255,.05); --lift:inset 0 1px 0 rgba(255,255,255,.10), 0 0 0 1px #2E2E2E, 0 24px 48px -12px rgba(0,0,0,.9);
   }
@@ -303,10 +303,10 @@ body.vfix .device{height:var(--vfh)!important}body.vfix #tabbar{position:absolut
     --text:#FFFFFF; --text2:#A1A1A1; --text3:#8A8A8A;
     --card:#141414; --card2:#1A1A1A; --card-border:#1F1F1F;
     --divider:#262626; --fill:#1F1F1F; --fill2:#262626; --edge:#6B6B6B;
-    --isl-gt:rgba(28,28,30,.9); --isl-fg:#FFFFFF; --isl-dim:rgba(255,255,255,.72); --isl-pill:rgba(255,255,255,.14); --hole:#0A0A0A; --surface:#141414;
+    --isl-gt:rgba(28,28,30,.9); --isl-fg:#FFFFFF; --isl-dim:rgba(255,255,255,.72); --isl-pill:rgba(255,255,255,.14); --surface:#141414;
     --accent:#FFFFFF; --accent-strong:#FFFFFF; --accent-soft:rgba(255,255,255,.12); --ring:#FFFFFF; --accent-ink:#FFFFFF;
     --on-accent:#0A0A0A; --on-red:#2A1206; --gold:#E0B45A; --red:#FF6B6B;
-    --sh:inset 0 1px 0 rgba(255,255,255,.06); --sh-sm:inset 0 1px 0 rgba(255,255,255,.06); --g0:#FFFFFF; --g1:#8A8A8A; --g2:#5A5A5A; --g3:#3A3A3A; --g-bar:#3A3A3A; --hero:linear-gradient(180deg,#1E1E1E 0%,#0E0E0E 100%); --pv-bg:var(--hero); --pv-fg:#fff; --pv-2:rgba(255,255,255,.62); --pv-line:rgba(255,255,255,.12);
+    --sh:inset 0 1px 0 rgba(255,255,255,.06); --g0:#FFFFFF; --g1:#8A8A8A; --g2:#5A5A5A; --g3:#3A3A3A; --g-bar:#3A3A3A; --hero:linear-gradient(180deg,#1E1E1E 0%,#0E0E0E 100%); --pv-bg:var(--hero); --pv-fg:#fff; --pv-2:rgba(255,255,255,.62); --pv-line:rgba(255,255,255,.12);
     --tile:linear-gradient(145deg,#FFFFFF,#D4D4D4); --on-tile:#000000;
     --fill-we:#2C2C2C; --gsheen:none; --gin:inset 0 1px 0 rgba(255,255,255,.07); --gspot:0; --grim:.18; --gtc:#1C1C1C; --gtc-on:#2E2E2E; /* dark calendar glass: a flat solid surface with a hairline, like the clean light look (no sheen, no specular spot) */ --gshc:0 4px 10px -4px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.3); --gshr:0 4px 10px -8px rgba(0,0,0,.5), 0 1px 3px -4px rgba(0,0,0,.3); --tsh:0 6px 10px -6px rgba(0,0,0,.8); --tin:inset 0 1px 0 rgba(255,255,255,.05); --lift:inset 0 1px 0 rgba(255,255,255,.10), 0 0 0 1px #2E2E2E, 0 24px 48px -12px rgba(0,0,0,.9);
   }}
@@ -423,6 +423,7 @@ body.vfix .device{height:var(--vfh)!important}body.vfix #tabbar{position:absolut
   .obcard{ background:var(--card); border:1px solid var(--card-border); box-shadow:var(--sh); }
   /* step 1: country */
   .obco{ position:relative; flex:1; min-height:0; margin-top:20px; display:flex; flex-direction:column; }
+  @media (max-width:259px){ .obp.col{ overflow-y:auto; } .obp.col .obco{ flex:1 0 260px; } } /* 200 % zoom: the pane scrolls and the list keeps about three rows (search + 3 rows) instead of collapsing to 0 */
   .obmag{ position:absolute; left:16px; top:16px; width:20px; height:20px; color:var(--text2); pointer-events:none; } .obmag svg{ display:block; width:20px; height:20px; }
   #coq.obq{ flex:none; margin:0; height:52px; box-sizing:border-box; padding:0 16px 0 46px; border:1px solid var(--card-border); border-radius:26px!important; background:var(--card); color:var(--text); font-size:16px; font-weight:500; }
   #coq.obq:focus{ border-color:var(--card-border); box-shadow:0 0 0 2px var(--text); }
@@ -528,7 +529,7 @@ body.vfix .device{height:var(--vfh)!important}body.vfix #tabbar{position:absolut
   .hct span{margin-top:1px;font-size:12px;color:rgba(255,255,255,.62);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .hca{flex:none;text-align:right;display:flex;flex-direction:column}.hca b{font-size:16px;font-weight:700}.hca span{margin-top:2px;font-size:12px;color:rgba(255,255,255,.62)}
   @media (max-width:374px){.hcard{padding:0 12px;gap:10px}.hci{width:32px;height:32px}.hct .hh{display:none}}
-  @media (max-width:259px){.hstack,.hcard{height:76px}.hct b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.hct span{white-space:normal;text-overflow:clip}} /* 200 % zoom: a taller card; the title may take two lines and the time shows in full */
+  @media (max-width:259px){.hstack,.hcard{height:124px}.hcard{flex-wrap:wrap;align-content:center;row-gap:4px}.hca{flex:1 0 100%;flex-direction:row;align-items:baseline;justify-content:flex-end;gap:6px}.hca span{margin-top:0}.hct b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.hct span{white-space:normal;text-overflow:clip}} /* 200 % zoom: a taller card; the title may take two lines, the time shows in full and the amount drops to its own line */
   .hca b{font-size:clamp(11px,5vw,16px)} /* the amount shrinks on a very narrow screen (200 % zoom) instead of overflowing; 16 px from 320 px up */
   .hh{font-style:normal}
   .hdots{position:relative;margin-top:14px;display:flex;justify-content:center;align-items:center;gap:11px;height:6px}
@@ -581,6 +582,7 @@ body.vfix .device{height:var(--vfh)!important}body.vfix #tabbar{position:absolut
   .mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .mcell{min-height:64px;padding:8px 4px;border-radius:16px;background:var(--fill);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0}
   .mcell .mn{font-size:15px;font-weight:600}.mcell .ma{font-size:12px;color:var(--text2)}.mcell .mn,.mcell .ma{max-width:100%;overflow-wrap:anywhere;text-align:center}
+  @media (max-width:259px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.mcell .ma{white-space:nowrap}} /* 200 % zoom: two columns, so a 10-digit amount fits one line inside its tile */
   .mcell.on{background:var(--text);color:var(--card)}.mcell.on .ma{color:inherit;opacity:.7}.mcell.now{box-shadow:inset 0 0 0 2px var(--text)}
   @keyframes htipIn{from{opacity:0;transform:translateX(var(--tx,-50%)) scale(.9)}to{opacity:1;transform:translateX(var(--tx,-50%))}}
   @media (max-width:259px){.histbar:first-child .htip{--tx:0;left:0}.histbar:last-child .htip{--tx:-100%;left:100%}} /* 200 % zoom: the value pill of an end bar hangs inward, never past the card */
@@ -674,7 +676,7 @@ body.vfix .device{height:var(--vfh)!important}body.vfix #tabbar{position:absolut
   :is(.screen.cal,.onboard) .dbl2 .badge{line-height:1.3}
   .dbl2 .bshort{display:none}
   @media (max-width:479px) and (max-height:798px){.screen.cal .dbl2 .bshort{display:inline}.screen.cal .dbl2 .bfull{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}} /* short screens: the badges show a dot + the short value (the full label stays for screen readers), so amount + badges wrap inside the reserved two-line card and the grid never moves */
-  @media (max-width:259px){.screen.cal .dbl2{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.screen.cal .dbl2::-webkit-scrollbar{display:none}.screen.cal .dbl2>*{flex:none;white-space:nowrap}} /* 200% zoom: even the short values do not fit the ~55 px line, so it scrolls sideways there */
+  @media (max-width:259px){.screen.cal .dbl2{position:relative;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.screen.cal .dbl2::-webkit-scrollbar{display:none}.screen.cal .dbl2>*{flex:none;white-space:nowrap}} /* 200% zoom (position:relative keeps the hidden full labels inside the scroller): even the short values do not fit the ~55 px line, so it scrolls sideways there */
   :is(.screen.cal,.onboard) .dbl2 .dsep{margin-right:6px}
   @property --fl{syntax:'<length>';inherits:false;initial-value:0px}
   @property --fr{syntax:'<length>';inherits:false;initial-value:0px}
@@ -695,6 +697,7 @@ body.vfix .device{height:var(--vfh)!important}body.vfix #tabbar{position:absolut
   .screen.cal .repbtns{margin-top:12px;display:flex;gap:8px}
   .screen.cal .repbtn{flex:1;height:44px;border-inline-width:0;margin-inline:0;border-radius:20px;font-size:15px;font-weight:700;color:var(--text)}
   .screen.cal .repbtn i{margin-left:4px;font-style:normal;font-size:12px;font-weight:600;color:var(--text2)}
+  @media (max-width:259px){.screen.cal .repbtns{gap:4px}.screen.cal .repbtn{min-width:0;padding:0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}.screen.cal .repbtn i{margin:0;font-size:11px}} /* 200 % zoom: the three chips (number over word) fit the card */
   .screen.cal .cempty{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 12px}
   .screen.cal .cempty .dbi{background:var(--fill)}
   .screen.cal .cempty b{display:block;font-size:15px;font-weight:700;line-height:1.2}
@@ -766,13 +769,13 @@ body.vfix .device{height:var(--vfh)!important}body.vfix #tabbar{position:absolut
   .screen.shf .shtx{flex:1;min-width:0}
   .screen.shf .shn{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .screen.shf .shn .muted{font-size:13px;font-weight:500}
-  @media (max-width:259px){.screen.shf .front.listrow{gap:8px;padding:14px 10px}} /* 200 % zoom: room for the time range beside the icon and chevron */
   .screen.shf .shsub{display:flex;font-size:13px;white-space:nowrap}.screen.shf .sht{flex:none}.screen.shf .shb{white-space:pre;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .screen.shf .trk{display:block;position:relative;overflow:hidden;height:4px;border-radius:2px;background:var(--fill);margin-top:8px}
   .screen.shf .trk i{position:absolute;top:0;bottom:0;border-radius:2px;background:currentColor}
   .screen.shf .shr{align-items:flex-end;gap:1px;flex:none}
   .screen.shf .shamt{font-size:17px;font-weight:700}
   .screen.shf .shr .muted{font-size:12px}
+  @media (max-width:259px){.screen.shf .front.listrow{gap:6px 8px;padding:14px 10px;flex-wrap:wrap}.screen.shf .shr{flex:1 0 100%;flex-direction:row;justify-content:flex-end;align-items:baseline;gap:6px}.screen.shf .shsub{flex-wrap:wrap}.screen.shf .sht{white-space:normal}} /* 200 % zoom: the paid hours drop to their own line, so the name and the time range get the width beside the icon */
   .screen.shf .swipe:not(.open) .front:active{transform:scale(.97)}
   .screen.shf .swipe .del{top:0;right:0;bottom:0;width:100px;height:auto;border-radius:22px;transform:none;box-shadow:none;padding-left:24px;box-sizing:border-box;background:var(--red);color:var(--on-red);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:700;opacity:0;transition:opacity var(--d2) var(--e-out)}
   .screen.shf .swipe .del svg{width:22px;height:22px}
@@ -870,6 +873,7 @@ body.vfix .device{height:var(--vfh)!important}body.vfix #tabbar{position:absolut
   .stsheet .gp .glass.on{outline:2px solid var(--text);outline-offset:-2px}
   .stsheet .gpgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stsheet .gpgrid .gp .glass{min-height:48px}
   .stsheet .gprow{display:flex;gap:6px}@media (max-width:359px){.stsheet .gprow{gap:2px}}.stsheet .gprow .gp{flex:1}.stsheet .gprow .gp .glass{padding:0}
+  @media (max-width:259px){.stsheet .grow{flex-wrap:wrap;row-gap:6px}.stsheet .grow .slbl{min-width:7em}.stsheet .grow>.tinput[style*="width:"]{flex:1 1 6em;width:auto!important}.stsheet .gp .glass{padding:0 4px;font-size:13px}.inner.shsheet .sheethdr:has(>.t){grid-template-columns:1fr 1fr;row-gap:6px}.inner.shsheet .sheethdr .t{grid-row:2;grid-column:1/-1}} /* 200 % zoom: the control drops under its label (no one-letter label column), the option pills get smaller text, the shift editor title gets its own line under the pills */
   .stsheet .seg{position:relative;display:flex;padding:4px;border-radius:26px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--edge)}
   .stsheet .seg button{position:relative;z-index:1;flex:1;height:44px;border-radius:22px;font-size:15px;font-weight:700;color:var(--text);transition:color .3s var(--e-out),transform var(--d1) var(--e-press)}.stsheet .seg button.on{color:var(--on-accent)}
   .inner.stsheet .seg-th{position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 8px)/3);border-radius:22px;--gt:var(--accent);transition:transform var(--d3) var(--e-pop),--gx .4s var(--e-out),--gy .4s var(--e-out)}
@@ -899,18 +903,18 @@ body.vfix .device{height:var(--vfh)!important}body.vfix #tabbar{position:absolut
   </div>
 </div>
 
-<script src="i18n.js?v=b147"></script>
-<script src="countries.js?v=b147"></script>
-<script src="holidays.js?v=b147"></script>
-<script src="engine.js?v=b147"></script>
-<script src="hub.js?v=b147"></script>
-<script src="calendar.js?v=b147"></script>
-<script src="settings.js?v=b147"></script>
-<script src="sheets.js?v=b147"></script>
-<script src="dots.js?v=b147"></script>
+<script src="i18n.js?v=b148"></script>
+<script src="countries.js?v=b148"></script>
+<script src="holidays.js?v=b148"></script>
+<script src="engine.js?v=b148"></script>
+<script src="hub.js?v=b148"></script>
+<script src="calendar.js?v=b148"></script>
+<script src="settings.js?v=b148"></script>
+<script src="sheets.js?v=b148"></script>
+<script src="dots.js?v=b148"></script>
 <script>
 "use strict";
-const APP_VERSION='2.45'; // display version: 1.0 … 1.10, 2.0 … (was 4.78). Asset build b<N> (script ?v= + sw.js cache) is separate and only goes up
+const APP_VERSION='2.46'; // display version: 1.0 … 1.10, 2.0 … (was 4.78). Asset build b<N> (script ?v= + sw.js cache) is separate and only goes up
 /* ShiftHub v4 — web prototype for a future SwiftUI app. English UI.
    Salary: base hourly = net / paid hours in the shown month.
    Base per day = baseHourly*paidHours. Bonuses stack ADDITIVELY as % of base:
@@ -1080,7 +1084,7 @@ function screenShifts(){
     <div class="del" data-action="delSwipe:${s.id}" aria-hidden="true">${I.trash}<span>${tr('Delete')}</span></div>
     <button class="front listrow" data-action="editShift:${s.id}">
       <div aria-hidden="true" class="tile${npc(s.color)}" style="background:${s.color};color:${onColor(s.color)}">${I[s.icon]}</div>
-      <div class="col shtx"><div class="shn">${shiftLabel(s)}${s.vac?' <span class="muted">· '+tr('leave')+'</span>':(s.night?' <span class="muted">· '+tr('night')+'</span>':'')}</div>
+      <div class="col shtx"><div class="shn" dir="auto">${shiftLabel(s)}${s.vac?' <span class="muted">· '+tr('leave')+'</span>':(s.night?' <span class="muted">· '+tr('night')+'</span>':'')}</div>
         <div class="muted num shsub">${s.vac?tr('{h} H paid',{h:paidHours(s).toFixed(0)}):'<span class="sht">'+timeRange(s)+'</span><span class="shb"> · '+tr('{m}m break',{m:s.brk})+'</span>'}</div>${trk}</div>
       <div class="col shr"><div class="num shamt">${hmLabel(paidMinutes(s))}</div><div class="muted">${tr('paid')}</div></div>
     </button>${i?`<button class="srbtn" data-action="shiftUp:${s.id}" aria-label="${tr('Move up')} · ${shiftLabel(s)}"></button>`:''}${i<a.length-1?`<button class="srbtn" data-action="shiftDown:${s.id}" aria-label="${tr('Move down')} · ${shiftLabel(s)}"></button>`:''}</div>`; }).join('');
@@ -1403,7 +1407,7 @@ function onbPane(step){ // → [html, class] for one step; blocks carry .a (+ a1
   }
   if(step===3){ const sh=state.shifts.filter(s=>!s.vac).slice(0,3);
     return [`${h1(tr('Your shifts'))}${sub(tr('Morning, afternoon and night shifts are ready to use — or build your own with custom hours, breaks and colours.'),1)}
-      <div class="obfanw a a2" style="height:${sh.length?(sh.length-1)*96+80:0}px">${sh.map((s,i)=>`<div class="obfan sh obcard" style="--i:${i};--y:${i*96}px;--dl:${260+i*180}ms;z-index:${sh.length-i}"><span class="obsi${npc(s.color)}" style="background:${s.color};color:${onColor(s.color)}">${I[s.icon]||''}</span><span class="obsx"><b>${shiftLabel(s)}</b><small class="num">${timeRange(s)}</small></span><span class="obsd num">${hmLabel(paidMinutes(s))}</span></div>`).join('')}</div>`,''];
+      <div class="obfanw a a2" style="height:${sh.length?(sh.length-1)*96+80:0}px">${sh.map((s,i)=>`<div class="obfan sh obcard" style="--i:${i};--y:${i*96}px;--dl:${260+i*180}ms;z-index:${sh.length-i}"><span class="obsi${npc(s.color)}" style="background:${s.color};color:${onColor(s.color)}">${I[s.icon]||''}</span><span class="obsx"><b dir="auto">${shiftLabel(s)}</b><small class="num">${timeRange(s)}</small></span><span class="obsd num">${hmLabel(paidMinutes(s))}</span></div>`).join('')}</div>`,''];
   }
   if(step===ONB_CAL_STEP){ const ti=onbToday(), wk=weekDaysOf(ti), x=Math.max(0,Math.round(onbGain())), R=state.region;
     const letters=Array.from({length:7},(_,i)=>{ const g=(R.weekStart+i)%7; return `<span class="${R.weekendDays.includes(g)?'we':''}">${dowNarrow(g)}</span>`; }).join('');
@@ -2006,9 +2010,9 @@ function sheetQuickDay(){ // reuses the app's bottom-sheet surface (handle, head
   const curId=state.assignments[iso];
   const sw=c=>`<span class="qsw${npc(c)}" style="background:${c}"></span>`;
   const chk=`<span class="check">${I.check.replace('<polyline ','<polyline pathLength="1" ')}</span>`; // pathLength=1: the check is drawn in when the sheet opens
-  let rows=state.shifts.map(s=>`<button class="optrow press${curId===s.id?' on':''}" data-action="qday:${s.id}" aria-pressed="${curId===s.id}">${sw(s.color)}<span class="qlbl">${shiftLabel(s)}</span>${curId===s.id?chk:''}</button>`).join('');
+  let rows=state.shifts.map(s=>`<button class="optrow press${curId===s.id?' on':''}" data-action="qday:${s.id}" aria-pressed="${curId===s.id}">${sw(s.color)}<span class="qlbl" dir="auto">${shiftLabel(s)}</span>${curId===s.id?chk:''}</button>`).join('');
   rows+=`<button class="optrow press${!curId?' on':''}" data-action="qday:off" aria-pressed="${!curId}">${sw('#8C8598')}<span class="qlbl">${tr('Off')}</span>${!curId?chk:''}</button>`;
-  if(yShift) rows+=`<button class="optrow press" data-action="qday:dup">${sw(yShift.color)}<span class="qlbl">${tr('Duplicate yesterday')}</span><span class="muted qyn">${shiftLabel(yShift)}</span></button>`;
+  if(yShift) rows+=`<button class="optrow press" data-action="qday:dup">${sw(yShift.color)}<span class="qlbl">${tr('Duplicate yesterday')}</span><span class="muted qyn" dir="auto">${shiftLabel(yShift)}</span></button>`;
   return `<div class="inner shsheet qsheet">
     <div class="handle"></div>
     <div class="sheethdr"><span aria-hidden="true"></span><h2 class="t" id="sheettitle">${dayNum(d)} ${cap(monthName(m-1,true))}</h2>${stDone()}</div>
