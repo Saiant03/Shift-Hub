@@ -6309,6 +6309,19 @@ test('FP5 S2 week range: a month-crossing week uses short month names and fits o
   app = await fp5Open(null, { time: '2026-11-18T10:00:00' }); t = await app.page.textContent('.hrange'); assert.ok(t.includes('November'), t); assert.deepEqual(app.errors, []); await app.close();
 });
 
+test('FP5 S2 glass: no glass control has a dark bottom inner line, light or dark', async () => {
+  const bottomInner = s => s.split(/,(?![^(]*\))/).filter(x => x.includes('inset') && parseFloat(x.replace(/rgba?\([^)]*\)/, '').replace('inset', '').trim().split(/\s+/)[1]) < 0); // Chrome: "rgba(..) 0px -1px 0px 0px inset"
+  for (const appearance of ['light', 'dark']) {
+    const app = await fp5Open({ appearance }); const { page } = app;
+    const sh = sel => page.evaluate(sel => getComputedStyle(document.querySelector(sel)).boxShadow, sel);
+    const got = { hub: await sh('.hweek .hcirc') };
+    await fp5Tab(page, 'calendar'); await page.evaluate(() => document.querySelector('[data-action=toggleEdit]').click()); await page.waitForTimeout(700);
+    got.rep = await sh('.repbtn');
+    for (const [k, v] of Object.entries(got)) { assert.ok(v.includes('inset'), `${appearance} ${k}: has a glass inner shadow: ${v}`); assert.deepEqual(bottomInner(v), [], `${appearance} ${k}: bottom inner line in ${v}`); }
+    assert.deepEqual(app.errors, []); await app.close();
+  }
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   if (process.env.ONLY && !name.includes(process.env.ONLY)) continue;
