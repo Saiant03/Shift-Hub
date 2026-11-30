@@ -123,3 +123,8 @@ and CLAUDE.md hold the rest.
 - 2026-11-29 — A week that crosses two months uses short month names everywhere (HUB, Calendar repeat-week, onboarding) — the HUB "This week" row wrapped to two lines in every non-English language at 375/390 px; same-month weeks keep the full month name — user choice to fix in stage 2
 - 2026-11-30 — Glass controls in the light theme lose the dark bottom inner line (all controls, one token) — the user saw it as a contour under the buttons on the iPhone; the dark theme never had it
 - 2026-11-30 — FIX_PLAN_5 stage 2 (2.45, b146 + b147) accepted and merged into main — user-verified in Expo on the iPhone
+- 2026-11-30 — At 200 % zoom (259 px) only what overflows or is cut gets fixed, no extra tidying — user choice in the stage-3 question round; keeps stage 3 to the audit findings
+- 2026-11-30 — The 100-character limit on the name inputs shows no message — user choice; the field stops accepting input there
+- 2026-11-30 — RTL isolation (dir="auto" or bdi) everywhere the user's own names appear, plus the three name inputs — user choice in the stage-3 question round
+- 2026-11-30 — The touch-targets test pins its clock instead of being skipped — user choice; the test keeps covering the day-sheet switch
+- 2026-11-30 — Nothing added from the stage-2 iPhone check in stage 3; when stage 3 is accepted, FIX_PLAN_5 is closed like FIX_PLAN_4 (stays in .claude/docs, marked closed) — user choice
