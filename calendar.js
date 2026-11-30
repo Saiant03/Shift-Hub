@@ -37,7 +37,7 @@ function daybarInner(){ // selected-day card body — shared by screenCalendar (
     : selShift ? `<span class="num">${timeRange(selShift)}</span>${amt?`<span><span class="dsep" aria-hidden="true">·</span>${amt}</span>`:''}`
     : `<span>${tr('no shift')}</span>${amt?`<span><span class="dsep" aria-hidden="true">·</span>${amt}</span>`:''}`;
   return `<div class="dbi" style="background:${selShift?tb:'var(--fill)'};color:${selShift?onColor(tb):'var(--text)'}">${selShift?I[selShift.icon]:I.xmark}</div>
-    <div class="dbc"><span class="dbl1">${dayNum(sd)} ${monthName(sm-1,false)} · ${selShift?shiftLabel(selShift):tr('Off')}</span>
+    <div class="dbc"><span class="dbl1">${dayNum(sd)} ${monthName(sm-1,false)} · ${selShift?`<bdi>${shiftLabel(selShift)}</bdi>`:tr('Off')}</span>
       <div class="dbl2 shint">${sub}</div></div>
     <span class="glass dbbolt" aria-hidden="true">${I.bolt}</span>`;
 }
@@ -76,7 +76,7 @@ function calCell(c,todayISO,fxm,sel){ // one day tile: the Calendar grid and the
 function calBrushes(){ // the shift chips (plus Off) of Edit mode; the onboarding practice shares them
   return [{id:'off',name:'Off',color:'#8C8598'}].concat(state.shifts).map(bk=>{
     const on=state.brush===bk.id;
-    return `<button class="brush glass press${on?' on':''}" data-action="brush:${bk.id}" aria-pressed="${on}"><span class="sw" style="background:${bk.color}"></span>${bk.id==='off'?tr('Off'):shiftLabel(bk)}</button>`;
+    return `<button class="brush glass press${on?' on':''}" data-action="brush:${bk.id}" aria-pressed="${on}"><span class="sw" style="background:${bk.color}"></span>${bk.id==='off'?tr('Off'):`<bdi>${shiftLabel(bk)}</bdi>`}</button>`;
   }).join('');
 }
 function screenCalendar(){
