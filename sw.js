@@ -1,4 +1,4 @@
-const C='shifthub-b148';const A=['./','index.html','i18n.js?v=b148','countries.js?v=b148','holidays.js?v=b148','engine.js?v=b148','hub.js?v=b148','calendar.js?v=b148','settings.js?v=b148','sheets.js?v=b148','dots.js?v=b148','fonts/HankenGrotesk-latin.woff2','fonts/HankenGrotesk-latin-ext.woff2','manifest.json','icon.png'];
+const C='shifthub-b149';const A=['./','index.html','i18n.js?v=b149','countries.js?v=b149','holidays.js?v=b149','engine.js?v=b149','hub.js?v=b149','calendar.js?v=b149','settings.js?v=b149','sheets.js?v=b149','dots.js?v=b149','fonts/HankenGrotesk-latin.woff2','fonts/HankenGrotesk-latin-ext.woff2','manifest.json','icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.map(x=>x!==C&&caches.delete(x)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==location.origin)return;const doc=e.request.mode==='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('index.html');

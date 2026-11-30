@@ -5443,6 +5443,15 @@ test('stage 3: the web glass turns solid under prefers-contrast: more (no transl
     assert.deepEqual(app.errors, []); await app.close();
   }
 });
+test('glass: system dark + Auto appearance + Reduce Transparency or Increase Contrast keeps the solid glass dark (was white with white icons)', async () => {
+  for (const f of [{ name: 'prefers-contrast', value: 'more' }, { name: 'prefers-reduced-transparency', value: 'reduce' }]) {
+    const app = await open({ onboarded: true, fill: true, appearance: 'auto', salary: { net: 5000 } }); const { page } = app;
+    const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }, f] }); await page.waitForTimeout(300);
+    const r = await page.evaluate(() => [document.getElementById('phone').dataset.appearance, getComputedStyle(document.querySelector('#tabbar .islbg')).backgroundColor, getComputedStyle(document.querySelector('.screen .glass')).backgroundColor]);
+    assert.deepEqual(r, ['auto', 'rgb(28, 28, 30)', 'rgb(28, 28, 28)'], f.name + ' ' + JSON.stringify(r));
+    assert.deepEqual(app.errors, []); await app.close();
+  }
+});
 test('stage 3: the weekly total fits the card at 320 with a 9-digit salary; the calendar day card keeps "·" with the next span; holiday dot clears two-digit numbers under 360', async () => {
   const app = await open({ onboarded: true, fill: true, salary: { net: 999999999 }, region: { country: 'RO', nf: 1 } }, { vp: { width: 320, height: 640 }, time: new Date('2026-12-25T10:00:00') }); const { page } = app;
   await page.evaluate(() => { for (const d of [21, 22, 23, 24, 25, 26, 27]) state.assignments['2026-12-' + d] = 'm'; state.hubDirty = true; renderScreen(); }); await page.waitForTimeout(1200);

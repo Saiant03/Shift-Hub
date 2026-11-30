@@ -886,7 +886,7 @@ body.vfix .device{height:var(--vfh)!important}body.vfix #tabbar{position:absolut
   @media (prefers-color-scheme:dark){.phone[data-appearance="auto"] .npl{outline-width:0}.phone[data-appearance="auto"] .npd{outline-width:1px;outline-color:rgba(255,255,255,.3)}}
   /* Reduced transparency / more contrast: the simulated glass becomes solid (no sheen, no specular spot) */
   @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.phone,.phone[data-appearance]{--gtc:#FFFFFF;--gtc-on:#FFFFFF;--gsheen:none;--gspot:0;--isl-gt:#FAFAF8}.phone[data-appearance="dark"]{--gtc:#1C1C1C;--gtc-on:#2E2E2E;--isl-gt:#1C1C1E}}
-  @media (prefers-color-scheme:dark) and ((prefers-reduced-transparency:reduce),(prefers-contrast:more)){.phone[data-appearance="auto"]{--gtc:#1C1C1C;--gtc-on:#2E2E2E;--isl-gt:#1C1C1E}}
+  @media (prefers-color-scheme:dark) and (prefers-reduced-transparency:reduce),(prefers-color-scheme:dark) and (prefers-contrast:more){.phone[data-appearance="auto"]{--gtc:#1C1C1C;--gtc-on:#2E2E2E;--isl-gt:#1C1C1E}}
 </style>
 
 <div class="device">
@@ -903,18 +903,18 @@ body.vfix .device{height:var(--vfh)!important}body.vfix #tabbar{position:absolut
   </div>
 </div>
 
-<script src="i18n.js?v=b148"></script>
-<script src="countries.js?v=b148"></script>
-<script src="holidays.js?v=b148"></script>
-<script src="engine.js?v=b148"></script>
-<script src="hub.js?v=b148"></script>
-<script src="calendar.js?v=b148"></script>
-<script src="settings.js?v=b148"></script>
-<script src="sheets.js?v=b148"></script>
-<script src="dots.js?v=b148"></script>
+<script src="i18n.js?v=b149"></script>
+<script src="countries.js?v=b149"></script>
+<script src="holidays.js?v=b149"></script>
+<script src="engine.js?v=b149"></script>
+<script src="hub.js?v=b149"></script>
+<script src="calendar.js?v=b149"></script>
+<script src="settings.js?v=b149"></script>
+<script src="sheets.js?v=b149"></script>
+<script src="dots.js?v=b149"></script>
 <script>
 "use strict";
-const APP_VERSION='2.46'; // display version: 1.0 … 1.10, 2.0 … (was 4.78). Asset build b<N> (script ?v= + sw.js cache) is separate and only goes up
+const APP_VERSION='2.47'; // display version: 1.0 … 1.10, 2.0 … (was 4.78). Asset build b<N> (script ?v= + sw.js cache) is separate and only goes up
 /* ShiftHub v4 — web prototype for a future SwiftUI app. English UI.
    Salary: base hourly = net / paid hours in the shown month.
    Base per day = baseHourly*paidHours. Bonuses stack ADDITIVELY as % of base:
