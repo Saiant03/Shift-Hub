@@ -44,7 +44,7 @@ function daybarInner(){ // selected-day card body — shared by screenCalendar (
 function weekDaysOf(iso){ const [y,m,d]=iso.split('-').map(Number), dt=new Date(y,m-1,d), back=(dt.getDay()-state.region.weekStart+7)%7, out=[]; // 7 ISO days of the week containing iso, weekStart-aware (same math as weekTotalOf)
   for(let i=0;i<7;i++){ const c=new Date(y,m-1,d-back+i); out.push(isoOf(c.getFullYear(),c.getMonth(),c.getDate())); } return out; }
 function weekRangeLabel(a,b){ const [,am,ad]=a.split('-').map(Number),[,bm,bd]=b.split('-').map(Number);
-  return am===bm ? `${dayNum(ad)}–${dayNum(bd)} ${monthName(am-1,true)}` : `${dayNum(ad)} ${monthName(am-1,true)} – ${dayNum(bd)} ${monthName(bm-1,true)}`; }
+  return am===bm ? `${dayNum(ad)}–${dayNum(bd)} ${monthName(am-1,true)}` : `${dayNum(ad)} ${monthName(am-1)} – ${dayNum(bd)} ${monthName(bm-1)}`; }
 function repeatWeekPanel(){ const wk=weekDaysOf(state.selISO); // shown in the daybar slot while in Edit mode
   return `<div class="rephd">
       <div class="dbi" style="background:var(--fill);color:var(--text)">${I.repeat}</div>
