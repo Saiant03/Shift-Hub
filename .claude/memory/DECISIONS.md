@@ -122,3 +122,4 @@ and CLAUDE.md hold the rest.
 - 2026-11-29 — The swipe-only Delete behind a Shifts row is hidden from screen readers; deleting for screen readers stays in the shift editor — user choice
 - 2026-11-29 — A week that crosses two months uses short month names everywhere (HUB, Calendar repeat-week, onboarding) — the HUB "This week" row wrapped to two lines in every non-English language at 375/390 px; same-month weeks keep the full month name — user choice to fix in stage 2
 - 2026-11-30 — Glass controls in the light theme lose the dark bottom inner line (all controls, one token) — the user saw it as a contour under the buttons on the iPhone; the dark theme never had it
+- 2026-11-30 — FIX_PLAN_5 stage 2 (2.45, b146 + b147) accepted and merged into main — user-verified in Expo on the iPhone
