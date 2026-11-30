@@ -52,7 +52,7 @@ Findings: T2, T7, T3, P15, B1–B8.
 5. **B1–B8.** Layouts at 259 px wide (200 % web zoom only) are fixed. The items are: Settings labels, the onboarding country list, HUB card amounts, Shifts rows, the repeat-week chip, the month tile, `dir="auto"` on user text, and `maxlength="100"` on name inputs.
 6. **Tests.** Fix the known failure "fix2 stage 3 … 215 px viewport" (200 % zoom). Pin the clock in "touch targets: header links …": it fails on 30 November in Europe/Bucharest, where the day-sheet holiday switch is automatic and not tappable.
 
-Status: next (2.46, b148). Starts with its own question round.
+Status: implemented on `Work` (2.46, b148), pushed as 52e0800 on 2026-11-30. NOT yet user-verified in Expo (Settings must show 2.46); NOT merged into `main`. Done: T2, T7, T3, P15, and B1–B8 at 259 px or less (200 % web zoom only). The Calendar day card was fixed too: the hidden full label of a weekend or holiday badge escaped the scroller at 259 px or less and widened the screen. The touch-targets test runs on a fixed working day (2026-03-11); the day-sheet separator test was updated for the name's `<bdi>`. `node test.mjs` 522/522 after a second full run (the first run gave 521/522: the separator test read the old structure; fixed, then green). 11 new "FP5 S3" tests, red on the old code. Checked only in Chromium on Linux: before/after screenshots at 215, 259 and 390 px; 390 px pixel-identical except the intended RTL name truncation and dot-title animation frames. Not checked on iPhone, Safari, VoiceOver or Android. Left as is: the German onboarding step-5 title breaks mid-word at 215 px (not a one-line fix). Waiting for the user's Expo check on the iPhone.
 
 ## Rules
 
